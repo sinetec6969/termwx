@@ -1,0 +1,16 @@
+<section class="card radar" id="radar" data-live="radar">
+  <div class="radar-head">
+    <span id="radar-time" class="dim">loading…</span>
+    <span class="radar-ctl">
+      <button type="button" data-radar="play" aria-label="Play or pause">⏯</button>
+      <button type="button" data-radar="zoom" data-step="-1" aria-label="Zoom out">−</button>
+      <button type="button" data-radar="zoom" data-step="1" aria-label="Zoom in">+</button>
+      <button type="button" data-radar="home" aria-label="Recenter">⌂</button>
+    </span>
+  </div>
+  <div class="radar-map" id="radar-map"><img id="radar-img" alt="Radar loop" draggable="false"><div id="radar-msg" class="dim"></div></div>
+  <input type="range" id="radar-scrub" min="0" max="0" value="0" aria-label="Frame">
+  <div id="radar-legend" class="legend"></div>
+  <p class="dim small">NEXRAD base reflectivity composite · Iowa Environmental Mesonet · drag to pan, pinch or ± to zoom</p>
+  <div class="row"><button type="button" class="secondary" data-action="radar/counties">Toggle county lines</button></div>
+</section>

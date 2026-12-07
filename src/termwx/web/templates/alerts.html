@@ -1,0 +1,37 @@
+{% from "_macros.html" import ago, card %}
+{% call card('Active alerts' ~ (' (' ~ alerts|length ~ ')' if alerts else ''), note=('⚠ cached' if stale else '')) %}
+{% if alerts %}
+{% for a in alerts %}
+<details class="alert" data-key="alert-{{ a.id }}" style="--c:{{ a.color }}"{% if loop.first %} open{% endif %}>
+  <summary><span class="sev">{{ a.severity|upper }}</span> <b>{{ a.event }}</b><br><small class="dim">{{ a.source }}{% if a.when %} · {{ a.when }}{% endif %}</small></summary>
+  {% if a.headline %}<p><b>{{ a.headline }}</b></p>{% endif %}
+  <dl class="kv">
+    <dt>Urgency</dt><dd>{{ a.urgency or '--' }} · certainty {{ a.certainty or '--' }}</dd>
+    {% if a.sender %}<dt>Issued by</dt><dd>{{ a.sender }}</dd>{% endif %}
+    {% if a.area %}<dt>Area</dt><dd class="dim">{{ a.area }}</dd>{% endif %}
+  </dl>
+  {% if a.description %}<h3>Details</h3><p class="prose">{{ a.description }}</p>{% endif %}
+  {% if a.instruction %}<h3 class="todo">What to do</h3><p class="prose">{{ a.instruction }}</p>{% endif %}
+</details>
+{% endfor %}
+{% else %}
+<p class="{{ 'good' if empty.startswith('✓') else 'dim' }}">{{ empty }}</p>
+{% endif %}
+<div class="foot dim">api.weather.gov · SWPC {{ ago(fetched, 'updated ') }}</div>
+{% endcall %}
+
+{% call card('Forecast discussion' ~ (' · ' ~ disc.office if disc else '')) %}
+{% if disc %}
+<p class="dim">Issued {{ ago(disc.issued) }}{% if disc.stale %} · <span class="warn">⚠ cached</span>{% endif %}</p>
+{% if disc.sections %}
+{% for s in disc.sections %}
+<details data-key="afd-{{ s.key }}"{% if loop.first %} open{% endif %}>
+  <summary><b>{{ s.title }}</b></summary>
+  <pre class="afd">{{ s.body }}</pre>
+</details>
+{% endfor %}
+{% else %}<pre class="afd">{{ disc.text }}</pre>{% endif %}
+{% else %}
+<p class="dim">{{ disc_error or 'loading…' }}</p>
+{% endif %}
+{% endcall %}

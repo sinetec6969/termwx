@@ -1,0 +1,15 @@
+{
+  "name": "termwx",
+  "short_name": "termwx",
+  "description": "Weather, alerts, aviation, drone go/no-go, satellites, space weather and radar",
+  "start_url": "/#now",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "icons": [
+    {"src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}

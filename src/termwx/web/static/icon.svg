@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0d1117"/>
+  <circle cx="300" cy="190" r="78" fill="#ffd23f"/>
+  <g fill="#e6edf3">
+    <circle cx="190" cy="300" r="70"/><circle cx="290" cy="270" r="88"/><circle cx="370" cy="315" r="58"/>
+    <rect x="130" y="300" width="300" height="72" rx="36"/>
+  </g>
+  <text x="256" y="455" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="64" font-weight="700" fill="#58a6ff">termwx</text>
+</svg>

@@ -1,0 +1,17 @@
+<div class="tb-row">
+  <a class="tb-place" href="#settings" title="{{ top.coords }}">
+    {% if top.temp %}<span class="tb-temp" style="color:{{ top.temp_color }}">{{ top.glyph[0] }} {{ top.temp }}</span>{% endif %}
+    <span class="tb-label">{{ top.label }}</span>
+  </a>
+  <span class="tb-time">{{ top.time }}</span>
+  <button type="button" class="tb-btn" data-action="favorite" aria-label="Save location as favorite" aria-pressed="{{ 'true' if top.favorite else 'false' }}">{{ '★' if top.favorite else '☆' }}</button>
+  <button type="button" class="tb-btn" data-action="units" aria-label="Toggle units">{{ '°F' if top.units == 'imperial' else '°C' }}</button>
+</div>
+{% if top.alert %}
+<a class="banner{{ ' hot' if top.alert.rank >= 3 else '' }}" href="#alerts" style="--c:{{ top.alert.color }}">
+  <b>⚠ {{ top.alert.event }}</b>{% if top.alert.when %} <span>{{ top.alert.when }}</span>{% endif %}{% if top.alert.more %} <em>+{{ top.alert.more }} more</em>{% endif %}
+</a>
+{% endif %}
+{% if top.errors %}
+<div class="tb-errors">{% for k, v in top.errors.items() %}<span>{{ k }}: {{ v }}</span>{% endfor %}</div>
+{% endif %}

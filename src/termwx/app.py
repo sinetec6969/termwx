@@ -18,7 +18,8 @@ from textual.widgets import Footer, Static
 
 from rich.console import Group
 
-from . import aviation as A, drone as D, orbit, render as R, render_aviation as RA, render_drone as RD, render_sats as RS, units as U, wmo
+from . import alerts as AL, aviation as A, drone as D, orbit, render as R, render_aviation as RA, render_drone as RD, render_sats as RS, units as U, wmo
+from .alerts import swpc_as_alerts  # noqa: F401  (kept importable from here)
 from .api import awc, faa_notam, faa_tfr, geo, nws, openmeteo, quips, sats as S, swpc
 from .api.http import FetchError, Http
 from .api.radar import TileCache as RadarTiles
@@ -28,6 +29,10 @@ from .demo import demo_alerts, demo_tfr
 from .models import Alert, AlertsResult, ForecastDiscussion, Location, SpaceWeather, Weather
 from .sat_models import Catalog, SatState
 from .scene import SceneState
+from .schedule import (
+    AFD_EVERY, ALERTS_EVERY, HAZARDS_EVERY, METAR_EVERY, PASSES_EVERY, SATS_CHECK_EVERY, SPACE_EVERY, TAF_EVERY,
+    WEATHER_EVERY, WINDS_EVERY,
+)
 from .screens import AUTO, AlertsScreen, HelpScreen, LocationScreen, SpaceScreen
 from .screens_aviation import AviationScreen, DiscussionScreen
 from .screens_drone import DroneScreen
@@ -35,40 +40,12 @@ from .screens_radar import RadarScreen
 from .screens_sats import SatScreen
 from .widgets import AlertBanner, DataPanel, ScenePanel
 
-WEATHER_EVERY = 600
-ALERTS_EVERY = 120
-SPACE_EVERY = 300
-# Aviation products refresh independently; station metadata only on location/station change.
-METAR_EVERY = 300
-TAF_EVERY = 600
-HAZARDS_EVERY = 300  # SIGMET / G-AIRMET / CWA and PIREPs
-WINDS_EVERY = 1800  # FD winds aloft are issued four times a day
-AFD_EVERY = 1200
 AV_ERRORS = (FetchError, KeyError, TypeError, ValueError, IndexError)
-SATS_CHECK_EVERY = 60  # is a TLE update due? (the interval itself is config.sats.tle_refresh_hours)
-PASSES_EVERY = 300  # recompute the 24 h pass predictions
 SAT_ERRORS = (FetchError, KeyError, TypeError, ValueError, IndexError)
 VISITOR_MIN, VISITOR_MAX = 500, 900  # seconds between sky visitors, picked at random
 
 WIDE = 120
 TINY = 76
-
-
-def swpc_as_alerts(sw: SpaceWeather) -> list[Alert]:
-    severity = {3: "Moderate", 4: "Severe", 5: "Extreme"}
-    return [
-        Alert(
-            id=f"swpc-{m.product_id}-{m.issued.isoformat()}",
-            event=f"Space Weather {m.scale}: {m.title.split(':', 1)[-1].strip()}",
-            severity=severity.get(m.level, "Moderate"),
-            headline=m.title,
-            description=m.body,
-            onset=m.issued.astimezone(),
-            sender="NOAA Space Weather Prediction Center",
-            source="SWPC",
-        )
-        for m in swpc.recent_major_messages(sw)
-    ]
 
 
 class TermWx(App):
@@ -470,14 +447,10 @@ class TermWx(App):
 
     def _auto_runway(self) -> None:
         """Preselect the published runway end with the most headwind (AWC/FAA runway data only)."""
-        ends, m, st = self.runway_ends(), self.aviation.metar, self.aviation.station
-        if not ends:
-            return
-        if m is None or m.wind_dir is None or not m.wind_speed_kt:
-            self.runway = ends[0]
-            return
-        wdir = A.true_to_magnetic(m.wind_dir, st.magdec if st else None)
-        self.runway = max(ends, key=lambda e: A.wind_components(e[1], wdir, m.wind_speed_kt)[0])
+        st = self.aviation.station
+        best = A.best_runway(self.runway_ends(), self.aviation.metar, st.magdec if st else None)
+        if best is not None:
+            self.runway = best
 
     # ── drone go/no-go ───────────────────────────────────────────────────────
     def _drone_changed(self) -> None:
@@ -567,17 +540,7 @@ class TermWx(App):
             return
         sats, min_el, now = list(st.catalog.satellites), st.min_el, S.utcnow()
 
-        def run() -> dict:
-            obs = orbit.Observer(loc.lat, loc.lon)
-            out = {}
-            for sat in sats:
-                try:
-                    out[sat.norad] = orbit.find_passes(sat, obs, now, 24, min_el)
-                except (ValueError, ZeroDivisionError):  # malformed elements
-                    out[sat.norad] = []
-            return out
-
-        passes = await asyncio.to_thread(run)
+        passes = await asyncio.to_thread(orbit.passes_for, sats, loc.lat, loc.lon, now, 24, min_el)
         if self.location is not loc:
             return  # moved while computing; set_location started a fresh run
         st.passes, st.computed_at = passes, now
@@ -646,17 +609,12 @@ class TermWx(App):
 
     # ── alerts ───────────────────────────────────────────────────────────────
     def refresh_alerts(self) -> None:
-        res = self.alerts_result
-        nws_alerts = list(res.alerts) if res else []
-        extra = demo_alerts() if self.demo_alert else []
-        space_alerts = swpc_as_alerts(self.space) if self.space else []
-        all_alerts = nws.sort_alerts(extra + nws_alerts + space_alerts)
+        all_alerts, panel_res = AL.merge(self.alerts_result, self.space, self.demo_alert)
         self.all_alerts = all_alerts
 
-        panel_res = AlertsResult(extra + nws_alerts, supported=True) if extra else res
         self.query_one("#alerts", DataPanel).set_data(panel_res)
         alerts_panel = self.query_one("#alerts", DataPanel)
-        top = (extra + nws_alerts)[:1]
+        top = (panel_res.alerts if panel_res else [])[:1]
         alerts_panel.set_class(bool(top) and top[0].rank >= 3, "-hot")
         self.query_one(AlertBanner).set_alerts(all_alerts)
 

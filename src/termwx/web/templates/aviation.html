@@ -1,0 +1,52 @@
+{% from "_macros.html" import card %}
+<section class="card">{{ header }}
+{% if choice_error %}<p class="warn">{{ choice_error }}</p>{% endif %}
+<form class="inline" data-action="airport">
+  <label for="icao">Airport</label>
+  <input id="icao" name="icao" value="{{ explicit }}" placeholder="nearest ({{ station.icao if station else 'auto' }})" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="8">
+  <button type="submit">Set</button>
+  {% if explicit %}<button type="button" data-action="airport" data-icao="">Auto</button>{% endif %}
+</form>
+</section>
+
+{% if station %}
+{% call card('METAR') %}{{ metar }}{% endcall %}
+
+{% call card('Runway · density altitude') %}
+<form class="inline" data-action="runway">
+  <label for="rwy">Runway</label>
+  <select id="rwy" name="value" data-autosubmit>
+    <option value=""{% if runway.auto %} selected{% endif %}>auto (most headwind){% if runway.auto and runway.label %} · {{ runway.label }}{% endif %}</option>
+    {% for lbl, hdg in runway.ends %}<option value="{{ lbl }}"{% if not runway.auto and runway.label == lbl %} selected{% endif %}>{{ lbl }} · {{ '%03d'|format(hdg) }}°</option>{% endfor %}
+    {% if not runway.auto and not runway.label and runway.heading is not none %}<option selected value="{{ runway.heading }}">heading {{ '%03d'|format(runway.heading) }}°</option>{% endif %}
+  </select>
+  <input name="hdg" inputmode="numeric" placeholder="or hdg" size="5" maxlength="4" aria-label="Runway heading or number">
+  <button type="submit">Set</button>
+</form>
+{{ derived }}
+{% endcall %}
+
+{% call card('TAF') %}{{ taf }}{% endcall %}
+{% endif %}
+
+{% for s in lists %}
+{% call card(s.title, note=s.note) %}
+{% if s.rows %}
+{% for r in s.rows %}
+<details data-key="av-{{ s.title[:6] }}-{{ loop.index }}">
+  <summary><pre class="rich">{{ r.summary }}</pre></summary>
+  {{ r.detail }}
+</details>
+{% endfor %}
+{% else %}<p class="dim">{{ s.empty }}</p>{% endif %}
+{% endcall %}
+{% endfor %}
+
+{% call card('Winds aloft') %}{{ winds }}{% endcall %}
+
+<section class="card notes">
+{% for n in notes %}<p class="warn">{{ n }}</p>{% endfor %}
+<p><b>{{ disclaimer }}</b></p>
+<p class="dim">Data: aviationweather.gov (NOAA/NWS Aviation Weather Center) · TFRs: tfr.faa.gov (FAA){% if notams %} · NOTAMs: FAA NMS{% endif %}.</p>
+<p><a href="#alerts">Forecast discussion (AFD) ›</a></p>
+</section>

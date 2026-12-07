@@ -444,3 +444,13 @@ def direction_change(a: int | None, b: int | None) -> int:
     if a is None or b is None:
         return 0
     return abs((b - a + 540) % 360 - 180)
+
+
+def best_runway(ends: list[tuple[str, int]], metar: MetarReport | None, magdec: float | None) -> tuple[str, int] | None:
+    """The published runway end with the most headwind; the first end when calm or no METAR."""
+    if not ends:
+        return None
+    if metar is None or metar.wind_dir is None or not metar.wind_speed_kt:
+        return ends[0]
+    wdir = true_to_magnetic(metar.wind_dir, magdec)
+    return max(ends, key=lambda e: wind_components(e[1], wdir, metar.wind_speed_kt)[0])

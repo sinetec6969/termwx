@@ -1,0 +1,102 @@
+{% from "_macros.html" import ago, card %}
+{% if not weather %}
+<section class="card"><p class="dim">{{ error and ('weather unavailable: ' ~ error) or 'fetching weather…' }}</p></section>
+{% else %}
+<section class="card hero">
+  <div class="hero-main">
+    <div class="hero-temp" style="color:{{ temp_color }}">{{ temp }}<sup>{{ temp_unit }}</sup></div>
+    <div class="hero-side">
+      <div class="hero-cond"><span style="color:{{ glyph[1] }}">{{ glyph[0] }}</span> {{ cond }}</div>
+      <div>feels <b style="color:{{ feels_color }}">{{ feels }}</b></div>
+      {% if hi %}<div><span class="lbl">↑</span> <b style="color:{{ hi[1] }}">{{ hi[0] }}</b> <span class="lbl">↓</span> <b style="color:{{ lo[1] }}">{{ lo[0] }}</b>{% if precip_today %} <span class="rain">☂ {{ precip_today|round|int }}%</span>{% endif %}</div>{% endif %}
+    </div>
+  </div>
+  <dl class="metrics">
+    {% for label, value, color in metrics %}
+    <div><dt>{{ label }}</dt><dd{% if color %} style="color:{{ color }}"{% endif %}>{{ value }}</dd></div>
+    {% endfor %}
+  </dl>
+  <div class="sunmoon">{% if sun %}<span class="sun">☀</span> ↑{{ sun[0] }} ↓{{ sun[1] }} · {% endif %}{{ moon }}</div>
+  <div class="foot dim">Open-Meteo {{ ago(fetched, 'updated ') }}{% if stale %} · <span class="warn">⚠ cached</span>{% endif %}</div>
+</section>
+
+<section class="card sky" id="sky" data-live="scene">
+  <pre class="rich scene" aria-label="{{ cond }} sky animation">{{ scene|safe }}</pre>
+</section>
+
+{% if hourly %}
+{% call card('Next ' ~ (hourly.bars|length) ~ ' hours') %}
+<div class="hscroll">
+<svg class="hourly" viewBox="0 0 {{ hourly.width }} {{ hourly.height }}" width="{{ hourly.width }}" height="{{ hourly.height }}" role="img" aria-label="Hourly temperature and precipitation chance">
+  <defs><linearGradient id="tg" x1="0" x2="1" y1="0" y2="0">{% for off, c in hourly.stops %}<stop offset="{{ off }}%" stop-color="{{ c }}"/>{% endfor %}</linearGradient></defs>
+  <polygon points="{{ hourly.area }}" fill="url(#tg)" opacity=".18"/>
+  <polyline points="{{ hourly.line }}" fill="none" stroke="url(#tg)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  {% for l in hourly.labels %}
+  {% if l.midnight %}<line x1="{{ l.x - 12 }}" x2="{{ l.x - 12 }}" y1="4" y2="{{ hourly.height - 4 }}" class="midnight"/>{% endif %}
+  <circle cx="{{ l.x }}" cy="{{ l.y }}" r="3" fill="{{ l.color }}"/>
+  <text x="{{ l.x }}" y="{{ l.y - 9 }}" class="t" fill="{{ l.color }}">{{ l.temp }}</text>
+  <text x="{{ l.x }}" y="14" class="g" fill="{{ l.glyph[1] }}">{{ l.glyph[0] }}</text>
+  <text x="{{ l.x }}" y="{{ hourly.height - 6 }}" class="time{{ ' day' if l.midnight else '' }}">{{ l.time }}</text>
+  {% endfor %}
+  {% for b in hourly.bars %}
+  <rect x="{{ b.x }}" y="{{ hourly.rain_y + hourly.rain_h - b.h }}" width="{{ b.w }}" height="{{ [b.h, 1]|max }}" rx="2" fill="{{ b.color }}"/>
+  {% endfor %}
+</svg>
+</div>
+<div class="foot"><span class="rain">☂ precip chance</span> <span class="dim">{{ hourly.legend }}</span></div>
+{% endcall %}
+{% endif %}
+
+{% call card('3-day forecast') %}
+<div class="days">
+  {% for d in days %}
+  <div class="day">
+    <div class="dow">{{ d.dow }} <small class="dim">{{ d.date }}</small></div>
+    <div class="dglyph" style="color:{{ d.glyph[1] }}">{{ d.glyph[0] }}</div>
+    <div class="dcond">{{ d.cond }}</div>
+    <div><b style="color:{{ d.hi_c }}">↑{{ d.hi }}</b> <b style="color:{{ d.lo_c }}">↓{{ d.lo }}</b></div>
+    <div class="{{ 'rain' if d.chance >= 30 else 'dim' }}">☂ {{ d.chance }}%{% if d.rain %} · {{ d.rain }}{% endif %}</div>
+    <div class="dim">≋ {{ d.wind }}</div>
+    <div class="dim">UV <span style="color:{{ d.uv[1] }}">{{ d.uv[0] }}</span></div>
+  </div>
+  {% endfor %}
+</div>
+{% endcall %}
+
+<div class="grid2">
+{% set av = summary.aviation %}
+{% call card('Aviation' ~ (' · ' ~ av.icao if av.icao else ''), '#aviation') %}
+{% if av.cat %}<span class="badge" style="--c:{{ av.cat_color }}">{{ av.cat }}</span>{% endif %}
+<pre class="rich">{{ av.html }}</pre>
+{% endcall %}
+
+{% call card('Drone go/no-go', '#drone') %}
+{% set d = summary.drone %}
+{% if d %}
+<span class="badge big" style="--c:{{ d.color }}">{{ d.verdict }}</span> <span class="dim">{{ d.window }}</span>
+{% if d.problems %}<ul class="plain">{% for p in d.problems %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
+{% else %}<p class="dim">waiting for weather…</p>{% endif %}
+{% endcall %}
+
+{% call card('Satellites', '#sats') %}
+{% if summary.sats %}
+<ul class="plain sats-mini">
+{% for s in summary.sats %}
+<li><b{% if s.up %} class="up"{% endif %}>{{ s.name }}</b> {% if s.up %}<span class="up">▲ up now</span> · LOS {{ s.until }}{% else %}AOS {{ s.until }}{% endif %} <span style="color:{{ s.color }}">{{ s.max_el }}°</span></li>
+{% endfor %}
+</ul>
+{% else %}<p class="dim">loading satellites…</p>{% endif %}
+{% endcall %}
+
+{% call card('Space weather', '#space') %}
+{% set sp = summary.space %}
+{% if sp %}
+<div class="scales">
+  <span class="kp" style="--c:{{ sp.kp_color }}">Kp <b>{{ sp.kp }}</b></span>
+  {% for letter, lvl in sp.scales %}<span class="scale lvl{{ lvl }}">{{ letter }}{{ lvl }}</span>{% endfor %}
+  {% if sp.muf %}<span class="dim">MUF <b>{{ sp.muf }}</b> MHz</span>{% endif %}
+</div>
+{% else %}<p class="dim">fetching space weather…</p>{% endif %}
+{% endcall %}
+</div>
+{% endif %}

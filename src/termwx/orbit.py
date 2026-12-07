@@ -194,3 +194,16 @@ def find_passes(sat: Satellite, obs: Observer, start: datetime, hours: float = 2
             return passes
         prev_up, t = up, nxt
     return passes
+
+
+def passes_for(sats: list[Satellite], lat: float, lon: float, start: datetime, hours: float = 24,
+               min_el: float = 10.0) -> dict[int, list[Pass]]:
+    """Pass predictions for every satellite, keyed by NORAD id; malformed elements give no passes."""
+    obs = Observer(lat, lon)
+    out: dict[int, list[Pass]] = {}
+    for sat in sats:
+        try:
+            out[sat.norad] = find_passes(sat, obs, start, hours, min_el)
+        except (ValueError, ZeroDivisionError):
+            out[sat.norad] = []
+    return out

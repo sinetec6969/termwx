@@ -2,7 +2,7 @@
 # termwx installer for Linux and macOS.
 #
 #   curl -fsSL https://raw.githubusercontent.com/sinetec6969/termwx/HEAD/install.sh | sh
-#   ./install.sh [--no-setup] [--ref <branch|tag>]
+#   ./install.sh [--no-setup] [--web] [--ref <branch|tag>]
 #   ./install.sh --uninstall [--purge]
 #
 # Installs termwx into its own virtual environment, links the `termwx` command
@@ -20,6 +20,7 @@ REF_SET=0
 SETUP=1
 ACTION=install
 PURGE=0
+WEB=0
 TERMWX_HOME="${TERMWX_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/termwx}"
 BIN_DIR="${TERMWX_BIN_DIR:-$HOME/.local/bin}"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/termwx"
@@ -42,10 +43,12 @@ usage() {
     cat <<EOF
 termwx installer
 
-usage: install.sh [--no-setup] [--ref <branch|tag>]
+usage: install.sh [--no-setup] [--web] [--ref <branch|tag>]
        install.sh --uninstall [--purge]
 
   --no-setup     don't run 'termwx setup' after installing
+  --web          also install 'termwx web' (the phone-friendly web page) and,
+                 on Linux, a systemd user service for it (not enabled)
   --ref REF      install this branch or tag from GitHub (default: the default branch)
   --uninstall    remove termwx, its command link and the PATH lines it added
   --purge        with --uninstall: also delete settings and cached data
@@ -57,6 +60,7 @@ EOF
 while [ $# -gt 0 ]; do
     case "$1" in
         --no-setup) SETUP=0 ;;
+        --web) WEB=1 ;;
         --ref) [ $# -ge 2 ] || die "--ref needs a branch or tag"; REF=$2; REF_SET=1; shift ;;
         --ref=*) REF=${1#--ref=}; REF_SET=1 ;;
         --uninstall) ACTION=uninstall ;;
@@ -129,6 +133,32 @@ remove_block() {
     esac
 }
 
+# A systemd user unit for 'termwx web', written but not enabled: the README says how.
+install_web_service() {
+    command -v systemctl >/dev/null 2>&1 || { say "termwx web installed (run: termwx web)"; return 0; }
+    unit_dir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+    mkdir -p "$unit_dir"
+    cat >"$unit_dir/termwx-web.service" <<UNIT
+[Unit]
+Description=termwx web (phone-friendly termwx, publish with tailscale serve)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=$venv/bin/termwx web --host 127.0.0.1 --port 8787
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
+UNIT
+    systemctl --user daemon-reload 2>/dev/null || true
+    say "Wrote $unit_dir/termwx-web.service"
+    say "Start it with:  systemctl --user enable --now termwx-web"
+    say "Then publish it on your tailnet:  sudo tailscale serve --bg --https=8787 http://127.0.0.1:8787"
+    say "  and open https://<this-machine>.<tailnet>.ts.net:8787 on your phone"
+}
+
 uninstall() {
     case "$TERMWX_HOME" in
         ""|/|"$HOME"|"$HOME/") die "refusing to delete TERMWX_HOME=$TERMWX_HOME" ;;
@@ -136,6 +166,13 @@ uninstall() {
     if [ -L "$BIN_DIR/termwx" ]; then
         rm -f "$BIN_DIR/termwx"
         say "Removed $BIN_DIR/termwx"
+    fi
+    unit="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/termwx-web.service"
+    if [ -f "$unit" ]; then
+        systemctl --user disable --now termwx-web 2>/dev/null || true
+        rm -f "$unit"
+        systemctl --user daemon-reload 2>/dev/null || true
+        say "Removed the termwx-web service"
     fi
     if [ -d "$TERMWX_HOME" ]; then
         rm -rf "$TERMWX_HOME"
@@ -196,7 +233,15 @@ install() {
         warn "couldn't upgrade pip; continuing with the bundled one"
     # Dependencies first, then termwx itself again with --force-reinstall --no-deps so a
     # re-run always picks up new code, even when the version number hasn't changed.
-    "$venv/bin/python" -m pip install --quiet --disable-pip-version-check --upgrade "$src" ||
+    spec=$src
+    if [ "$WEB" = 1 ]; then
+        case "$src" in
+            http*://*) spec="termwx[web] @ $src" ;;
+            /*) spec="termwx[web] @ file://$src" ;;
+            *) spec="termwx[web] @ file://$(cd "$src" && pwd)" ;;
+        esac
+    fi
+    "$venv/bin/python" -m pip install --quiet --disable-pip-version-check --upgrade "$spec" ||
         die "pip couldn't install termwx (see the messages above)"
     "$venv/bin/python" -m pip install --quiet --disable-pip-version-check --force-reinstall --no-deps "$src" ||
         die "pip couldn't install termwx (see the messages above)"
@@ -204,6 +249,7 @@ install() {
     mkdir -p "$BIN_DIR"
     ln -sf "$venv/bin/termwx" "$BIN_DIR/termwx"
     say "Linked $BIN_DIR/termwx"
+    if [ "$WEB" = 1 ]; then install_web_service; fi
 
     on_path=0
     case ":$PATH:" in *":$BIN_DIR:"*) on_path=1 ;; esac

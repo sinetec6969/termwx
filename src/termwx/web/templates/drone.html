@@ -1,0 +1,46 @@
+{% from "_macros.html" import card %}
+<section class="card verdict" style="--c:{{ verdict_color }}">
+  {% if r %}<div class="verdict-badge">{{ verdict }}</div>{% endif %}
+  {{ header }}
+  <div class="steppers">
+    <div class="stepper">
+      <span class="lbl">Window</span>
+      <button type="button" data-action="drone/plan" data-window_hours="{{ window_hours - 1 }}" aria-label="Shorter window">−</button>
+      <b>{{ window_hours }} h</b>
+      <button type="button" data-action="drone/plan" data-window_hours="{{ window_hours + 1 }}" aria-label="Longer window">+</button>
+    </div>
+    <form class="stepper" data-action="drone/plan">
+      <label class="lbl" for="alt">Altitude</label>
+      <input id="alt" name="altitude_ft" inputmode="numeric" value="{{ altitude_ft }}" size="4" maxlength="3" aria-label="Planned altitude, feet AGL">
+      <span class="dim">ft AGL</span>
+      <button type="submit">Set</button>
+    </form>
+  </div>
+</section>
+
+{% call card('Weather', note='scored automatically · tap for details') %}
+{% if checks %}
+{% for c in checks %}
+<details data-key="chk-{{ loop.index }}" style="--c:{{ c.color }}">
+  <summary><pre class="rich">{{ c.summary }}</pre></summary>
+  {{ c.detail }}
+</details>
+{% endfor %}
+{% else %}<p class="dim">waiting for weather…</p>{% endif %}
+{% endcall %}
+
+{% call card('Preflight', note='tap to tick') %}
+<ul class="ticks">
+{% for m in manual %}
+<li>
+  <button type="button" class="tick{{ ' on' if m.ticked else '' }}" data-action="drone/tick" data-id="{{ m.id }}" aria-pressed="{{ 'true' if m.ticked else 'false' }}">
+    <span class="box">{{ '✔' if m.ticked else '' }}</span> {{ m.label }} <small class="dim">{{ m.rule }}</small>
+  </button>
+  <details data-key="man-{{ m.id }}"><summary class="dim">details</summary>{{ m.detail }}</details>
+</li>
+{% endfor %}
+</ul>
+<button type="button" class="secondary" data-action="drone/clear">Clear ticks</button>
+{% endcall %}
+
+<section class="card notes"><p class="dim">{{ disclaimer }}</p></section>

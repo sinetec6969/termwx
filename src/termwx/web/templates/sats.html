@@ -1,0 +1,19 @@
+{% from "_macros.html" import card %}
+<section class="card">{{ header }}
+<div class="row">
+  <button type="button" data-action="sats/update"{% if updating %} disabled{% endif %}>{{ 'Updating TLEs…' if updating else 'Update TLEs' }}</button>
+  <a class="button secondary" href="#settings">Tracker settings</a>
+</div>
+{% if missing %}<p class="warn">Not in the FM/APRS satellite list: {{ missing|join(', ') }}</p>{% endif %}
+</section>
+
+{% call card('FM / APRS satellites', note='next 24 h · tap for passes') %}
+{% if sats %}
+{% for s in sats %}
+<details data-key="sat-{{ s.norad }}"{% if s.up %} class="up"{% endif %}>
+  <summary><pre class="rich">{{ s.summary }}</pre></summary>
+  {{ s.detail }}
+</details>
+{% endfor %}
+{% else %}<p class="dim">{{ error or 'loading satellites…' }}</p>{% endif %}
+{% endcall %}

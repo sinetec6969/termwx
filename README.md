@@ -68,6 +68,7 @@ termwx --airport KCLT           # use this aviation station instead of the neare
 termwx --airport auto           # back to the nearest METAR station
 termwx --demo-alert             # inject sample alerts to preview the alert UI
 termwx --no-anim                # static sky (for the calm among us. not me. i can hear colors.)
+termwx web                      # the same thing as a phone-friendly web page (see "On your phone")
 ```
 
 ### Keys
@@ -343,6 +344,50 @@ and the TFRs the aviation side already knows about, in magenta.
 **This is not a substitute for a warning.** when there's a tornado warning, you don't need a
 terminal, you need a basement. go. i'll still be here.
 
+## On your phone (`termwx web`)
+
+`termwx web` serves the whole thing as a mobile web page: now, the sky (yes, still animated),
+hourly graph, 3-day, alerts and the forecast discussion, aviation, drone go/no-go, satellites,
+space weather and the radar loop, laid out for a phone with a tab bar along the bottom. it's
+meant for your [Tailscale](https://tailscale.com/) tailnet, not the open internet.
+
+```sh
+./install.sh --web                          # or: pip install 'termwx[web]'
+systemctl --user enable --now termwx-web    # the installer wrote this unit (Linux)
+sudo tailscale serve --bg --https=8787 http://127.0.0.1:8787
+```
+
+open **https://\<this-machine\>.\<tailnet\>.ts.net:8787** on your phone and use **Add to Home
+Screen**. it then opens like an app. `tailscale serve` provides HTTPS with a real certificate,
+which phones need before they allow installing the page or the 📍 "use this phone's location"
+button. it's tailnet-only (not Funnel) and survives reboots; `tailscale serve status` shows it,
+`sudo tailscale serve --https=8787 off` removes it.
+
+the `--https=8787` gives termwx its own port. the shorter `tailscale serve --bg 8787` takes
+over port 443 (`https://<this-machine>.<tailnet>.ts.net/`), which replaces anything you
+already serve or Funnel there. `sudo` is needed unless you've run `sudo tailscale set
+--operator=$USER` once. run it from a real terminal, since sudo has to ask for a password.
+
+- **One shared termwx.** the server runs one copy of termwx with the same refresh schedule
+  as the TUI. every phone, tablet and laptop sees the same state, and changes from any of them
+  (location, units, favorites, airport, runway, drone plan and ticks, satellite settings)
+  apply everywhere right away, pushed live over Server-Sent Events. they're saved to the same
+  `config.toml` the TUI uses. the TUI reads that file when it starts, so if both run and both
+  change things, whichever saves last wins. use `termwx web --config other.toml` to keep them
+  apart.
+- **Same panels, phone-sized.** dense panels (METAR, TAF, winds aloft, PIREPs, drone check
+  details, satellite passes and polar plots) come from the same renderers as the terminal,
+  drawn at your screen's width in monospace. the rest is touch-friendly cards and charts.
+  radar frames are drawn on the server and cached: drag to pan, pinch or ± to zoom.
+- **Local by default.** it listens on 127.0.0.1:8787, and only `tailscale serve` exposes it.
+  don't put it behind `tailscale funnel`, which would make it public.
+  there's no login: anyone on your tailnet who can reach it can change your settings.
+  `--host 0.0.0.0` works if you really want it on your LAN, and it will warn you.
+
+```sh
+termwx web [--host 127.0.0.1] [--port 8787] [--config PATH] [-l "City, ST"] [--demo-alert]
+```
+
 ## Refresh & offline
 
 | product | refresh |
@@ -555,6 +600,11 @@ things that are not perfect, listed by someone who is also not perfect:
 | `screens.py`, `screens_aviation.py` | general screens / aviation, discussion and prompt screens |
 | `app.py`, `once.py` | the Textual app and the non-interactive snapshot |
 | `setup_wizard.py`, `install.sh` | `termwx setup` questions; the Linux/macOS installer |
+| `schedule.py`, `alerts.py` | refresh intervals and alert merging, shared by the TUI and the hub |
+| `hub.py` | headless termwx: the TUI's loaders, refresh cycle and controls without Textual |
+| `web/server.py`, `web/views.py` | `termwx web`: Starlette routes, SSE, page context from the hub |
+| `web/richhtml.py`, `web/radar.py` | Rich renderers → HTML; radar frames as cached PNGs |
+| `web/templates/`, `web/static/` | Jinja pages, the phone CSS/JS, PWA manifest and service worker |
 
 ### Possible next steps
 
@@ -572,7 +622,7 @@ things that are not perfect, listed by someone who is also not perfect:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/pip install -e '.[dev]'
+.venv/bin/pip install -e '.[dev,web]'
 .venv/bin/pytest
 .venv/bin/termwx
 ```

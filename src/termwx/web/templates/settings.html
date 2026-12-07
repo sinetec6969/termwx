@@ -1,0 +1,53 @@
+{% from "_macros.html" import card %}
+{% call card('Location') %}
+<p>{% if location %}<b>{{ location.label }}</b> <span class="dim">{{ location.coords }}</span>{% else %}<span class="dim">not set</span>{% endif %}</p>
+<form class="search" data-search>
+  <input type="search" name="q" placeholder="City, ST · ZIP · lat,lon" autocomplete="off" enterkeyhint="search" aria-label="Search for a place">
+  <button type="submit">Search</button>
+</form>
+<ul class="results" id="results"></ul>
+<div class="row">
+  <button type="button" data-gps>📍 Use this phone's location</button>
+  <button type="button" class="secondary" data-action="location" data-auto="1">Auto (server IP)</button>
+  <button type="button" class="secondary" data-action="favorite">{{ '★ Unsave' if is_favorite else '☆ Save' }}</button>
+</div>
+{% if favorites %}
+<h3>Favorites</h3>
+<ul class="results">
+{% for f in favorites %}
+<li><button type="button" data-loc='{{ f.to_dict()|tojson }}'>★ {{ f.label }} <small class="dim">{{ f.coords }}</small></button></li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endcall %}
+
+{% call card('Units') %}
+<div class="seg" role="group" aria-label="Units">
+  <button type="button" data-action="units" data-units="imperial" aria-pressed="{{ 'true' if units == 'imperial' else 'false' }}">°F · mph · inHg</button>
+  <button type="button" data-action="units" data-units="metric" aria-pressed="{{ 'true' if units == 'metric' else 'false' }}">°C · km/h · hPa</button>
+</div>
+{% endcall %}
+
+{% call card('Aviation station') %}
+<form class="inline" data-action="airport">
+  <input name="icao" value="{{ airport }}" placeholder="nearest METAR station" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="8" aria-label="ICAO identifier">
+  <button type="submit">Set</button>
+</form>
+<p class="dim small">Blank or “auto” = nearest METAR station.</p>
+{% endcall %}
+
+{% call card('Satellite tracker') %}
+<form class="stack" data-action="sats/settings">
+  <label>Minimum elevation <span class="dim">(°)</span> <input name="min_elevation" inputmode="decimal" value="{{ sats.min_elevation|round(1) }}" size="4"></label>
+  <label>Reload TLEs every <span class="dim">(hours)</span> <input name="tle_refresh_hours" inputmode="decimal" value="{{ sats.tle_refresh_hours }}" size="4"></label>
+  <label>Track only <span class="dim">(names, OSCAR or NORAD numbers, comma-separated; blank = all FM/APRS)</span>
+    <textarea name="track" rows="2" autocapitalize="characters" spellcheck="false">{{ sats.track|join(', ') }}</textarea></label>
+  {% if missing %}<p class="warn">Not found: {{ missing|join(', ') }}</p>{% endif %}
+  <button type="submit">Save</button>
+</form>
+{% endcall %}
+
+<section class="card notes">
+<p class="dim small">Changes here apply to every device viewing termwx and are saved to <code>{{ config_path }}</code>.
+The terminal app reads that file when it starts.{% if demo %} Demo alerts are on.{% endif %}</p>
+</section>

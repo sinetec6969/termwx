@@ -1,0 +1,7 @@
+{% macro ago(ts, prefix='') %}{% if ts %}<time data-ts="{{ ts }}" data-prefix="{{ prefix }}"></time>{% endif %}{% endmacro %}
+{% macro card(title, href='', note='') %}
+<section class="card">
+  <h2>{% if href %}<a href="{{ href }}">{{ title }} <span class="chev">›</span></a>{% else %}{{ title }}{% endif %}{% if note %} <small>{{ note }}</small>{% endif %}</h2>
+  {{ caller() }}
+</section>
+{% endmacro %}

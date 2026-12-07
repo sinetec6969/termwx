@@ -37,6 +37,14 @@ def main(argv: list[str] | None = None) -> int:
         from .setup_wizard import main as setup
 
         return setup(argv[1:])
+    if argv[:1] == ["web"]:
+        try:
+            from .web.server import main as web
+        except ImportError as e:
+            print(f"termwx web needs the optional web dependencies ({e.name}).\n"
+                  "Install them with:  pip install 'termwx[web]'   (or re-run ./install.sh --web)", file=sys.stderr)
+            return 1
+        return web(argv[1:])
 
     p = argparse.ArgumentParser(
         prog="termwx",

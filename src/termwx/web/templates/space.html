@@ -1,0 +1,46 @@
+{% from "_macros.html" import ago, card %}
+{% if not sw %}
+<section class="card"><p class="dim">{{ error and ('space weather unavailable: ' ~ error) or 'fetching space weather…' }}</p></section>
+{% else %}
+{% call card('Now', note=('⚠ cached' if stale else '')) %}
+{{ summary }}
+<div class="foot dim">NOAA SWPC {{ ago(fetched, 'updated ') }}</div>
+{% endcall %}
+
+{% call card('Planetary Kp', note='3-hour bins · observed solid, forecast faded') %}
+<div class="hscroll">
+<svg class="kp" viewBox="0 -4 {{ kp.width }} 112" width="{{ kp.width * 1.4 }}" height="150" preserveAspectRatio="none" role="img" aria-label="Kp index">
+  {% for g in [5, 6, 7] %}<line x1="0" x2="{{ kp.width }}" y1="{{ 90 - g / 9 * 90 }}" y2="{{ 90 - g / 9 * 90 }}" class="grid"/>{% endfor %}
+  {% for b in kp.bars %}
+  <rect x="{{ b.x + 1 }}" y="{{ 90 - b.h }}" width="8" height="{{ [b.h, 1]|max }}" fill="{{ b.color }}" opacity="{{ '0.45' if b.kind == 'predicted' else '1' }}"><title>{{ b.label }}</title></rect>
+  {% if b.day %}<text x="{{ b.x }}" y="104" class="day">{{ b.day }}</text>{% endif %}
+  {% endfor %}
+</svg>
+</div>
+<div class="legend"><span style="--c:#2ea043">quiet</span><span style="--c:#d29922">active</span><span style="--c:#f0883e">G1</span><span style="--c:#f85149">G2</span><span style="--c:#da3633">G3</span><span style="--c:#bc4bf5">G4+</span></div>
+{% endcall %}
+
+{% call card('Solar wind · last 3h') %}
+{% if speed %}
+<div class="lbl">Speed km/s <b>{{ speed.last|round|int }}</b> <small class="dim">{{ speed.lo|round|int }}–{{ speed.hi|round|int }}</small></div>
+<svg class="spark" viewBox="0 0 {{ speed.w }} {{ speed.h }}" preserveAspectRatio="none"><polyline points="{{ speed.points }}" fill="none" stroke="#f0883e" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+{% endif %}
+{% if bz %}
+<div class="lbl">Bz nT <b class="{{ 'bad' if bz.last < 0 else 'good' }}">{{ '%+.1f'|format(bz.last) }}</b> <small class="dim">north ▲ / south ▼, south drives storms</small></div>
+<svg class="spark" viewBox="0 0 {{ bz.w }} {{ bz.h }}" preserveAspectRatio="none">
+  <line x1="0" x2="{{ bz.w }}" y1="{{ bz.zero }}" y2="{{ bz.zero }}" class="grid"/>
+  <polyline points="{{ bz.points }}" fill="none" stroke="#58a6ff" stroke-width="2" vector-effect="non-scaling-stroke"/>
+</svg>
+{% endif %}
+{% if not speed and not bz %}<p class="dim">no real-time solar wind data</p>{% endif %}
+{% endcall %}
+
+{% call card('SWPC alerts, watches & warnings') %}
+{% for m in messages %}
+<details data-key="swpc-{{ loop.index }}-{{ m.when }}">
+  <summary><small class="dim">{{ ago(m.when) }}</small> <span style="color:{{ m.color }}">{{ m.title }}</span></summary>
+  <pre class="afd">{{ m.body }}</pre>
+</details>
+{% else %}<p class="dim">none recently</p>{% endfor %}
+{% endcall %}
+{% endif %}
