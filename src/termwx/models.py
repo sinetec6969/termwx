@@ -167,6 +167,7 @@ class Alert:
     ends: datetime | None = None
     expires: datetime | None = None
     source: str = "NWS"
+    polygons: list[list[tuple[float, float]]] = field(default_factory=list)  # (lat, lon) rings, storm-based warnings
 
     @property
     def rank(self) -> int:

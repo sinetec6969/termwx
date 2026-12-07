@@ -21,6 +21,7 @@ from rich.console import Group
 from . import aviation as A, drone as D, orbit, render as R, render_aviation as RA, render_drone as RD, render_sats as RS, units as U, wmo
 from .api import awc, faa_notam, faa_tfr, geo, nws, openmeteo, quips, sats as S, swpc
 from .api.http import FetchError, Http
+from .api.radar import TileCache as RadarTiles
 from .aviation_models import AviationResult, StationChoice
 from .config import Config
 from .demo import demo_alerts, demo_tfr
@@ -30,6 +31,7 @@ from .scene import SceneState
 from .screens import AUTO, AlertsScreen, HelpScreen, LocationScreen, SpaceScreen
 from .screens_aviation import AviationScreen, DiscussionScreen
 from .screens_drone import DroneScreen
+from .screens_radar import RadarScreen
 from .screens_sats import SatScreen
 from .widgets import AlertBanner, DataPanel, ScenePanel
 
@@ -81,6 +83,7 @@ class TermWx(App):
         Binding("d", "discussion", "Discussion"),
         Binding("g", "drone", "Drone"),
         Binding("o", "sats", "Satellites"),
+        Binding("m", "radar", "Radar"),
         Binding("s", "favorite", "Save ★"),
         Binding("f", "next_favorite", "Next ★"),
         Binding("a", "autolocate", "Auto-locate", show=False),
@@ -127,6 +130,7 @@ class TermWx(App):
         self._sat_attempt = None  # when the last automatic TLE update started (UTC)
         self._sat_all = Catalog()  # every FM/APRS satellite; self.sats.catalog is narrowed to [sats] track
         self._sat_missing: list[str] = []
+        self.radar_tiles = RadarTiles()  # decoded radar tiles, kept across visits to the radar page
 
     # ── layout ───────────────────────────────────────────────────────────────
     def compose(self) -> ComposeResult:
@@ -782,6 +786,9 @@ class TermWx(App):
 
     def action_sats(self) -> None:
         self.push_screen(SatScreen())
+
+    def action_radar(self) -> None:
+        self.push_screen(RadarScreen())
 
     def action_alerts(self) -> None:
         if not self.all_alerts:

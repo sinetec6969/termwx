@@ -18,6 +18,19 @@ def _version() -> str:
         return "unknown"
 
 
+def _probe_graphics() -> None:
+    """Let textual-image ask the terminal about kitty/sixel graphics and cell size.
+
+    It has to happen before Textual takes over the terminal; the radar page then
+    only looks at what was found. Any failure just means half-block radar.
+    """
+    try:
+        import textual_image.renderable  # noqa: F401
+        import textual_image.widget  # noqa: F401
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["setup"]:
@@ -54,6 +67,9 @@ def main(argv: list[str] | None = None) -> int:
         from .once import snapshot
 
         return asyncio.run(snapshot(cfg, args.location, units, demo=args.demo_alert, aviation_detail=args.aviation))
+
+    if cfg.radar.graphics != "off":
+        _probe_graphics()
 
     from .app import TermWx
 

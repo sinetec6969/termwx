@@ -165,3 +165,8 @@ PromptScreen { align: center middle; background: #0d1117 70%; }
     padding: 1 2;
 }
 #prompt-title, #prompt-input { margin-bottom: 1; }
+
+/* radar page (m) */
+#radar-header { height: 1; background: #161b22; padding: 0 1; }
+#radar-map { width: 1fr; height: 1fr; background: #0d1117; }
+#radar-foot { height: auto; max-height: 2; background: #161b22; padding: 0 1; }

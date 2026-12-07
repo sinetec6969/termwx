@@ -327,6 +327,8 @@ HELP = """\
      [dim]in there: space tick · + / - window · t altitude · x clear ticks[/dim]
 [b]o[/]  satellites: FM repeaters + APRS digipeaters, live az/el, Doppler, passes, sky plot
      [dim]in there: U update TLEs now · i TLE reload interval · e min elevation · [ ] passes[/dim]
+[b]m[/]  radar: last hour of NEXRAD over counties, towns, warnings and TFRs
+     [dim]in there: space play/pause · , . step · + / - zoom · arrows pan · c recenter · b counties[/dim]
 [b]r[/]  refresh everything now
 [b]p[/]  pause / resume animation
 [b]V[/]  send out the sky visitor now (quotes, facts, jokes, news…)
@@ -334,7 +336,7 @@ HELP = """\
 
 [dim]Data: Open-Meteo (forecast, AQI, geocoding) · NWS api.weather.gov (alerts, AFD)
 NOAA SWPC (space weather, D-RAP) · GIRO via KC2G (ionosondes) · aviationweather.gov (aviation) · ipinfo.io (auto-locate)
-CelesTrak (TLEs) · SatNOGS DB (satellite transmitters)
+CelesTrak (TLEs) · SatNOGS DB (satellite transmitters) · Iowa Environmental Mesonet (radar) · Natural Earth (map)
 
 Refresh: weather 10m · alerts 2m · space 5m · METAR 5m · TAF 10m
 hazards & PIREPs 5m · AFD 20m · winds aloft 30m · TLEs at start, then every 3h (o → i)

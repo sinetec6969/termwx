@@ -20,6 +20,23 @@ def _dt(s: str | None) -> datetime | None:
         return None
 
 
+def _polygons(geom: dict | None) -> list[list[tuple[float, float]]]:
+    """Outer rings of a GeoJSON Polygon/MultiPolygon as (lat, lon) lists."""
+    if not isinstance(geom, dict):
+        return []
+    coords = geom.get("coordinates") or []
+    polys = [coords] if geom.get("type") == "Polygon" else coords if geom.get("type") == "MultiPolygon" else []
+    out = []
+    for poly in polys:
+        try:
+            ring = [(float(p[1]), float(p[0])) for p in poly[0]]
+        except (IndexError, TypeError, ValueError):
+            continue
+        if len(ring) >= 3:
+            out.append(ring)
+    return out
+
+
 def parse_alerts(data: dict) -> list[Alert]:
     seen: set[str] = set()
     alerts: list[Alert] = []
@@ -44,6 +61,7 @@ def parse_alerts(data: dict) -> list[Alert]:
                 onset=_dt(p.get("onset") or p.get("effective")),
                 ends=_dt(p.get("ends")),
                 expires=_dt(p.get("expires")),
+                polygons=_polygons(feat.get("geometry")),
             )
         )
     return sort_alerts(alerts)
@@ -67,6 +85,18 @@ async def fetch_alerts(http: Http, loc: Location) -> AlertsResult:
             return AlertsResult([], supported=False)
         return AlertsResult([], error=str(e), stale=True)
     return AlertsResult(parse_alerts(data), stale=stale)
+
+
+async def fetch_area_warnings(http: Http, states: list[str]) -> tuple[list[Alert], bool]:
+    """Active alerts with a polygon (storm-based warnings) anywhere in these states, for the radar map."""
+    if not states:
+        return [], False
+    data, stale = await http.get_json(
+        ALERTS_URL,
+        {"area": ",".join(sorted(states)), "status": "actual"},
+        headers={"Accept": "application/geo+json"},
+    )
+    return [a for a in parse_alerts(data or {}) if a.polygons], stale
 
 
 # ── Area Forecast Discussion ─────────────────────────────────────────────────

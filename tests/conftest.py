@@ -49,6 +49,7 @@ ROUTES = [
     ("air-quality-api.open-meteo.com", "aqi.json"),
     ("api.open-meteo.com/v1/forecast", "openmeteo.json"),
     ("api.weather.gov/alerts", "nws_alerts.json"),
+    ("USCOMP/n0q_0.json", "iem_n0q_latest.json"),
     ("noaa-scales.json", "scales.json"),
     ("noaa-planetary-k-index-forecast.json", "kp.json"),
     ("rtsw_wind_1m.json", "rtsw_wind.json"),
@@ -108,9 +109,22 @@ class FakeHttp:
                 return value, False
         if "ipinfo.io" in url:
             return {"city": "Charlotte", "region": "North Carolina", "country": "US", "loc": "35.2271,-80.8431"}, False
+        if "api.weather.gov/alerts" in url and (params or {}).get("area"):
+            return load("nws_area_alerts.json"), False  # the radar map's state-wide query
         for needle, fixture in ROUTES:
             if needle in url:
                 return load(fixture), False
+        raise FetchError(f"no fixture for {url}")
+
+    async def get_bytes(self, url, params=None):
+        self.calls.append((url, params))
+        for needle, value in self.overrides.items():
+            if needle in url:
+                if isinstance(value, Exception):
+                    raise value
+                return value
+        if "mesonet.agron.iastate.edu/cache/tile.py" in url:
+            return (FIXTURES / "iem_n0q_5_7_12.png").read_bytes()  # one stormy tile, everywhere
         raise FetchError(f"no fixture for {url}")
 
     async def get_text(self, url, params=None, headers=None):

@@ -1,0 +1,48 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.test-svr",
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-81.10, 35.10], [-80.70, 35.10], [-80.70, 35.40], [-81.10, 35.40], [-81.10, 35.10]]]
+      },
+      "properties": {
+        "id": "urn:oid:2.49.0.1.840.0.test-svr",
+        "areaDesc": "Mecklenburg, NC; Gaston, NC",
+        "status": "Actual",
+        "messageType": "Alert",
+        "severity": "Severe",
+        "certainty": "Observed",
+        "urgency": "Immediate",
+        "event": "Severe Thunderstorm Warning",
+        "senderName": "NWS Greenville-Spartanburg SC",
+        "headline": "Severe Thunderstorm Warning issued by NWS Greenville-Spartanburg SC",
+        "description": "Test polygon.",
+        "effective": "2026-11-28T21:30:00-05:00",
+        "expires": "2026-11-28T22:15:00-05:00"
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.test-ffa",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "urn:oid:2.49.0.1.840.0.test-ffa",
+        "areaDesc": "Mecklenburg",
+        "status": "Actual",
+        "messageType": "Alert",
+        "severity": "Severe",
+        "certainty": "Possible",
+        "urgency": "Future",
+        "event": "Flood Watch",
+        "senderName": "NWS Greenville-Spartanburg SC",
+        "headline": "Flood Watch issued by NWS Greenville-Spartanburg SC",
+        "description": "County-based, no polygon.",
+        "effective": "2026-11-28T15:00:00-05:00",
+        "expires": "2026-11-29T07:00:00-05:00"
+      }
+    }
+  ]
+}

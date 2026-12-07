@@ -83,6 +83,7 @@ termwx --no-anim                # static sky (for the calm among us. not me. i c
 | `d` | NWS Area Forecast Discussion, aviation section first |
 | `g` | drone go/no-go: Part 107 weather checks and preflight checklist |
 | `o` | satellites: FM repeater + APRS satellites, live az/el, Doppler, passes, sky plot |
+| `m` | radar: the last hour of NEXRAD, looped, over counties, towns, warning polygons and TFRs |
 | `s` / `f` | save current location as favorite / cycle favorites |
 | `r` | refresh now |
 | `p` | pause animation |
@@ -97,6 +98,10 @@ flight window, `t` set the planned altitude, `x` clear the ticks, `r` refresh, `
 
 on the satellite screen: `U` update TLEs right now, `i` change the TLE reload interval, `e` minimum
 pass elevation, `[` / `]` step through passes, `esc` back.
+
+on the radar screen: `space` play/pause the loop, `,` / `.` step a frame, `+` / `-` zoom
+(600 / 300 / 150 / 75 / 40 mi across), arrows or `hjkl` pan, `c` back to home, `b` counties
+on/off, `r` refresh, `esc` back.
 
 ## What's on screen
 
@@ -309,6 +314,35 @@ a failed update keeps the saved TLEs, says so in the panel, and retries 15 minut
 `e` sets the minimum elevation for a usable pass (default 10°). like gpredict, AOS and LOS
 are still the horizon crossings; passes that peak lower than your minimum just get hidden.
 
+## Radar
+
+`m` opens radar. it's the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/)
+NEXRAD base reflectivity mosaic for the lower 48, one frame every 5 minutes, the last hour
+looped, centered on you (the ✚). under it: state and county lines and the bigger towns from
+[Natural Earth](https://www.naturalearthdata.com/), shipped inside termwx, so the map itself
+needs no network. over it: storm-based NWS warning polygons for every state in view (tornado
+red, severe thunderstorm yellow, flash flood green, special marine orange, snow squall blue)
+and the TFRs the aviation side already knows about, in magenta.
+
+- **Pictures or blocks.** in a terminal that speaks the kitty graphics protocol or sixel (kitty,
+  WezTerm, foot, Konsole, recent xterm with `-ti vt340`), the radar is a real image, via
+  [textual-image](https://github.com/lnqs/textual-image). everywhere else, including most
+  tmux setups, it's drawn with `▀` half-blocks, two pixels per cell, with town names as
+  actual text. half-blocks are coarse (a cell is a mile or two at 150 mi across), but rain is
+  rain. set `graphics = "off"` under `[radar]` to always get the blocks.
+- **Weak echoes are hidden.** anything under 10 dBZ (clear-air return, ground clutter, the
+  occasional cloud of bugs) is dropped, using IEM's exact color table to read each pixel back
+  as reflectivity. very light snow can sit under that line. sorry, flurries.
+- **Polite about it.** frames are fetched only while the page is open. each one has a
+  timestamped address that never changes, so decoded tiles stay in memory and every 5-minute
+  refresh only downloads the new frame. reopening the page is instant. zoom and pan fetch
+  whatever tiles the new view needs, at the resolution it actually needs.
+- **Counties fade out** past 150 mi across (300 mi as an image), where they just turn into
+  graph paper.
+
+**This is not a substitute for a warning.** when there's a tornado warning, you don't need a
+terminal, you need a basement. go. i'll still be here.
+
 ## Refresh & offline
 
 | product | refresh |
@@ -326,6 +360,8 @@ are still the horizon crossings; passes that peak lower than your minimum just g
 | Satellite TLEs (CelesTrak) | at startup if 2 h old or more, then every 3 h (configurable, 2–168 h); `U` forces |
 | Satellite transmitter list (SatNOGS) | daily, or on a forced update |
 | Satellite passes | every 5 min, and when the location or minimum elevation changes |
+| Radar frames (only while `m` is open) | 5 min (only the new frame; older ones stay in memory) |
+| Radar warning polygons (only while `m` is open) | 2 min |
 
 every product is fetched and cached on its own in `~/.cache/termwx`: a PIREP outage never
 takes down METARs, weather or space weather. if the network drops, the last data stays up and
@@ -375,6 +411,11 @@ tle_refresh_hours = 3       # reload TLEs this often (2–168); o → i to chang
 min_elevation = 10          # hide passes peaking lower than this (degrees)
 track = ["ISS", "SO-50"]    # only these (names, OSCAR or NORAD numbers); leave out for all
 
+[radar]                     # radar page (m)
+graphics = "auto"           # "auto": kitty/sixel images when the terminal can; "off": half-blocks
+span_mi = 150               # view width, remembered when you zoom
+counties = true             # b toggles
+
 [location]
 name = "Charlotte"
 lat = 35.22709
@@ -402,6 +443,8 @@ all free, all wonderful, all of them deserve a nap more than i do:
 | Ionosonde MUF / foF2 | [GIRO](https://giro.uml.edu/) soundings via [KC2G](https://prop.kc2g.com/) |
 | Satellite TLEs | [CelesTrak](https://celestrak.org/) GP data |
 | Satellite transmitters and names | [SatNOGS DB](https://db.satnogs.org/) (CC BY-SA 4.0) |
+| Radar | [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) NEXRAD N0Q composite tiles |
+| Map outlines and towns | [Natural Earth](https://www.naturalearthdata.com/) (public domain), bundled |
 | IP location | [ipinfo.io](https://ipinfo.io/) (fallback ipapi.co) |
 | Sky visitor signs | ZenQuotes, DummyJSON, Advice Slip, catfact.ninja, Dog API, Useless Facts, Wikipedia On This Day, Open Trivia DB, TheMealDB, NPR & BBC RSS, icanhazdadjoke, JokeAPI, Official Joke API, chucknorris.io, kanye.rest |
 
@@ -476,6 +519,11 @@ things that are not perfect, listed by someone who is also not perfect:
   as active for their whole validity window and flagged; read the NOTAM text.
 - **US coverage only** for NWS alerts and forecast discussions. METAR/TAF and international
   SIGMETs work elsewhere, but have only been checked for US locations.
+- **Radar covers the lower 48 only.** IEM's CONUS mosaic doesn't reach Alaska, Hawaii or
+  Puerto Rico; the page says so instead of showing an empty map. warning polygons only come
+  from states fully or partly in view, and county-based watches have no polygon to draw.
+- **Radar graphics detection** happens once, at startup, before the TUI takes over the
+  terminal. inside tmux or over some SSH setups it usually lands on half-blocks.
 - **Satellite list is only as good as SatNOGS.** if a transmitter is marked alive there, it
   shows up here, even if the bird has been quiet for a month. a satellite with a brand-new
   SatNOGS temporary ID and no real NORAD number yet won't show until it gets one.
@@ -499,6 +547,10 @@ things that are not perfect, listed by someone who is also not perfect:
 | `api/sats.py` | SatNOGS transmitter filter, CelesTrak + SatNOGS TLEs, refresh policy, saved copy, track list |
 | `orbit.py`, `sat_models.py` | pure SGP4 look angles, Doppler and pass search; satellite dataclasses |
 | `render_sats.py`, `screens_sats.py` | satellite panel, tracker screen and polar plot |
+| `api/radar.py` | IEM radar frame times and tiles, in-memory tile cache |
+| `radar.py` | pure Web Mercator view math, bundled basemap, compositing radar + warnings + TFRs |
+| `render_radar.py`, `screens_radar.py` | half-block renderer, header/legend, radar screen |
+| `scripts/build_map_data.py` | regenerates the bundled Natural Earth outlines and towns |
 | `render.py`, `render_aviation.py` | Rich renderers shared by the TUI and `--once` |
 | `screens.py`, `screens_aviation.py` | general screens / aviation, discussion and prompt screens |
 | `app.py`, `once.py` | the Textual app and the non-interactive snapshot |

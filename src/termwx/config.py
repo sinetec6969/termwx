@@ -54,6 +54,33 @@ class SatSettings:
         return self
 
 
+RADAR_GRAPHICS = ("auto", "off")
+
+
+@dataclass
+class RadarSettings:
+    """The [radar] table: the radar page (m)."""
+
+    graphics: str = "auto"  # "auto": kitty/sixel images when the terminal supports them; "off": half-blocks
+    span_mi: float = 150.0  # width of the view, remembered when zooming
+    counties: bool = True
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, d: dict) -> RadarSettings:
+        out = cls()
+        if d.get("graphics") in RADAR_GRAPHICS:
+            out.graphics = d["graphics"]
+        v = d.get("span_mi")
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v):
+            out.span_mi = max(10.0, min(1500.0, float(v)))
+        if isinstance(d.get("counties"), bool):
+            out.counties = d["counties"]
+        return out
+
+
 @dataclass
 class Config:
     units: str = IMPERIAL
@@ -66,6 +93,7 @@ class Config:
     aviation_station: str = ""  # explicit ICAO override; empty = nearest METAR station
     drone: DroneLimits = field(default_factory=DroneLimits)
     sats: SatSettings = field(default_factory=SatSettings)
+    radar: RadarSettings = field(default_factory=RadarSettings)
     path: Path = field(default_factory=default_path)
 
     @classmethod
@@ -87,6 +115,8 @@ class Config:
             cfg.drone = DroneLimits.from_dict(data["drone"])
         if isinstance(data.get("sats"), dict):
             cfg.sats = SatSettings.from_dict(data["sats"])
+        if isinstance(data.get("radar"), dict):
+            cfg.radar = RadarSettings.from_dict(data["radar"])
         try:
             if "location" in data:
                 cfg.location = Location.from_dict(data["location"])
@@ -109,6 +139,7 @@ class Config:
         lines.append("")
         lines += ["[drone]", *(f"{k} = {_v(v)}" for k, v in self.drone.to_dict().items()), ""]
         lines += ["[sats]", *(f"{k} = {_v(v)}" for k, v in self.sats.to_dict().items()), ""]
+        lines += ["[radar]", *(f"{k} = {_v(v)}" for k, v in self.radar.to_dict().items()), ""]
         if self.location:
             lines += ["[location]", *_table(self.location), ""]
         for fav in self.favorites:

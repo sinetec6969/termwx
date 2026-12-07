@@ -91,6 +91,16 @@ class Http:
             raise FetchError(f"HTTP {resp.status_code} from {httpx.URL(url).host}", resp.status_code)
         return resp.text
 
+    async def get_bytes(self, url: str, params: dict | None = None) -> bytes:
+        """Fetch a binary body (e.g. a radar tile). Not cached on disk."""
+        try:
+            resp = await self.client.get(url, params=params)
+        except httpx.HTTPError as e:
+            raise FetchError(str(e) or e.__class__.__name__) from e
+        if resp.status_code >= 400:
+            raise FetchError(f"HTTP {resp.status_code} from {httpx.URL(url).host}", resp.status_code)
+        return resp.content
+
     def _from_cache(self, path: Path, err: Exception) -> tuple[Any, bool]:
         try:
             return json.loads(path.read_text()), True
