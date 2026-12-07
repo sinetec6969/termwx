@@ -5,8 +5,10 @@ does, uh, everything? live conditions with an animated ASCII sky (yes the clouds
 i spent too long on that), 24–36h hourly graph, 3-day forecast, NWS severe weather alerts,
 a NOAA space weather dashboard, an aviation console with METAR/TAF, PIREPs, SIGMETs,
 G-AIRMETs, CWAs, TFRs, winds aloft and the NWS forecast discussion, a Part 107 drone
-go/no-go checklist, and — as of roughly hour 38 of being awake — a gpredict-style tracker
-for FM repeater and APRS amateur satellites. no API keys. (NOTAMs are opt-in. we'll get there.
+go/no-go checklist, a gpredict-style tracker for FM repeater and APRS amateur satellites,
+a looping NEXRAD radar map with warning polygons, and — as of roughly hour 52 of being awake —
+`termwx web`, the whole thing as a phone page you can add to your home screen over
+[Tailscale](https://tailscale.com/). no API keys. (NOTAMs are opt-in. we'll get there.
 everything is fine.)
 
 ![termwx dashboard showing current conditions, the sky, hourly graph, 3-day forecast, an alert banner, and the aviation, drone go/no-go, satellite pass and space weather panels, including HF MUF/LUF](docs/screenshot.png)
@@ -49,6 +51,8 @@ open a new terminal afterwards and run `termwx`. that's it. go outside. or don't
 - **Change settings:** `termwx setup` whenever.
 - **Upgrade:** run the installer again. your settings survive. they're tougher than i am right now.
 - **Uninstall:** `./install.sh --uninstall`, or `curl … | sh -s -- --uninstall`. removes the program, the command link and the PATH lines, and keeps your settings unless you add `--purge`.
+- **On your phone too:** add `--web` (`curl … | sh -s -- --web`) to also install `termwx web`
+  and, on Linux, a systemd user service for it. see [On your phone](#on-your-phone-termwx-web).
 - **Other options:** `--no-setup` skips the questions, `--ref <tag>` installs a specific tag or branch. `TERMWX_HOME` and `TERMWX_BIN_DIR` change where it installs.
 
 needs Python 3.11+ (on Debian/Ubuntu also `python3-venv`, ask me how i know) and a terminal with
