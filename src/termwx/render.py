@@ -314,11 +314,19 @@ def when_text(a: Alert) -> str:
     return " ".join(parts)
 
 
-def banner_text(alerts: list[Alert]) -> Text:
+def where_text(a: Alert, units: str = U.IMPERIAL) -> str:
+    from .alerts import where_text as _where
+
+    return _where(a, units)
+
+
+def banner_text(alerts: list[Alert], units: str = U.IMPERIAL) -> Text:
     top = alerts[0]
     t = Text()
     t.append(" ⚠  ", style="bold")
     t.append(top.event.upper(), style="bold")
+    if where_text(top, units):
+        t.append(f"  {where_text(top, units)}")
     w = when_text(top)
     if w:
         t.append(f"  {w}")
@@ -328,23 +336,33 @@ def banner_text(alerts: list[Alert]) -> Text:
     return t
 
 
-def alerts_summary(res: AlertsResult | None) -> RenderableType:
+def alerts_summary(res: AlertsResult | None, units: str = U.IMPERIAL,
+                   health: tuple[str, bool] | None = None, nearby_mi: float = 0.0) -> RenderableType:
+    """The alerts panel; `health` (alerts.health) adds a line saying when the NWS last answered."""
+    foot = None
+    if health is not None and res is not None and res.supported:
+        foot = Text(health[0], style="bold #ff6b6b" if health[1] else DIM)
     if res is None:
-        return Text("checking alerts…", style=DIM)
-    if not res.supported:
+        body: RenderableType = Text("checking alerts…", style=DIM)
+    elif not res.supported:
         return Text("NWS alerts cover US locations only", style=DIM)
-    if res.error and not res.alerts:
-        return Text(f"alerts unavailable: {res.error}", style="#ff9f43")
-    if not res.alerts:
-        return Text("✓ No active NWS watches, warnings or advisories", style="#9be15d")
-    lines = []
-    for a in res.alerts:
-        t = Text()
-        t.append("■ ", style=alert_color(a))
-        t.append(a.event, style=f"bold {alert_color(a)}")
-        t.append(f"  {when_text(a)}", style=DIM)
-        lines.append(t)
-    return Group(*lines)
+    elif res.error and not res.alerts:
+        body = Text(f"alerts unavailable: {res.error}", style="#ff9f43")
+    elif not res.alerts:
+        near = f", no storm warnings within {nearby_mi:g} mi" if nearby_mi > 0 else ""
+        body = Text(f"✓ No active NWS watches, warnings or advisories{near}", style="#9be15d")
+    else:
+        lines = []
+        for a in res.alerts:
+            t = Text()
+            t.append("■ ", style=alert_color(a))
+            t.append(a.event, style=f"bold {alert_color(a)}")
+            if where_text(a, units):
+                t.append(f"  {where_text(a, units)}", style=ACCENT)
+            t.append(f"  {when_text(a)}", style=DIM)
+            lines.append(t)
+        body = Group(*lines)
+    return Group(body, foot) if foot is not None else body
 
 
 # ── space weather ────────────────────────────────────────────────────────────

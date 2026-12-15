@@ -16,7 +16,7 @@ CLT = Location("Charlotte", 35.2271, -80.8431, "North Carolina", "United States"
 
 
 def make_app(tmp_path, http=None, **kw) -> TermWx:
-    cfg = Config(path=tmp_path / "config.toml", location=CLT, desktop_notify=False, bell=False, animate=False)
+    cfg = Config(path=tmp_path / "config.toml", location=CLT, nearby_mi=0, desktop_notify=False, bell=False, animate=False)
     kw.setdefault("sat_cache", tmp_path / "sats.json")
     return TermWx(cfg, http=http or FakeHttp(), **kw)
 
@@ -263,7 +263,7 @@ async def test_no_station_nearby_is_not_retried(tmp_path):
 
 
 async def test_explicit_airport_from_config(tmp_path):
-    cfg = Config(path=tmp_path / "config.toml", location=CLT, desktop_notify=False, bell=False, animate=False,
+    cfg = Config(path=tmp_path / "config.toml", location=CLT, nearby_mi=0, desktop_notify=False, bell=False, animate=False,
                  aviation_station="KCLT")
     http = FakeHttp()
     app = TermWx(cfg, http=http)

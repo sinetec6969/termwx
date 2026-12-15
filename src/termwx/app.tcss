@@ -170,3 +170,16 @@ PromptScreen { align: center middle; background: #0d1117 70%; }
 #radar-header { height: 1; background: #161b22; padding: 0 1; }
 #radar-map { width: 1fr; height: 1fr; background: #0d1117; }
 #radar-foot { height: auto; max-height: 2; background: #161b22; padding: 0 1; }
+ChoiceScreen { align: center middle; background: #0d1117 70%; }
+#choice-box {
+    width: 60;
+    max-width: 95%;
+    height: auto;
+    max-height: 90%;
+    border: round #58a6ff;
+    background: #161b22;
+    padding: 1 2;
+}
+#choice-title { margin-bottom: 1; }
+#choice-options { height: auto; max-height: 20; background: #0d1117; border: none; }
+#choice-hint { margin-top: 1; }

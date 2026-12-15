@@ -229,3 +229,87 @@ svg.spark { display: block; width: 100%; height: 60px; margin: 4px 0 10px; backg
 #toast.err { background: var(--bad); color: #0d1117; }
 .ptr { text-align: center; color: var(--dim); font-size: 12px; height: 0; overflow: hidden; transition: height .15s; }
 @media (prefers-reduced-motion: reduce) { .banner.hot { animation: none; } }
+
+/* ── interactive radar map (radar.js) ── */
+.card.radar:has(#rg:not([hidden])) { padding: 0; overflow: hidden; }
+.rg { position: relative; }
+.rg-bar { display: flex; gap: 6px; padding: 8px; align-items: center; }
+.rg-bar select { flex: 1 1 0; min-width: 0; padding: 6px 8px; }
+.rg-pill { padding: 6px 10px; flex: none; font-weight: 600; }
+.rg-wrap { position: relative; }
+.rg-map {
+  width: 100%; height: calc(100dvh - var(--tabs-h) - 250px); min-height: 320px; max-height: 900px; background: var(--bg);
+}
+.rg-msg { position: absolute; inset: 40% 12px auto; text-align: center; color: var(--dim); pointer-events: none; }
+.rg-readout {
+  position: absolute; left: 8px; right: 56px; top: 8px; background: rgba(22, 27, 34, .92); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 14px; cursor: pointer;
+}
+.rg-zoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.rg-zoom button { width: 40px; justify-content: center; padding: 0; background: rgba(33, 38, 45, .92); font-size: 18px; }
+.rg-loop { display: flex; align-items: center; gap: 8px; padding: 6px 8px 0; }
+.rg-loop button { flex: none; width: 44px; justify-content: center; padding: 0; }
+.rg-loop input[type=range] { flex: 1 1 auto; }
+.rg-time { flex: none; font-size: 13px; white-space: nowrap; }
+.rg .legend { padding: 4px 8px 0; }
+.rg .legend span.u::before { display: none; }
+.rg .legend span.ol::before { background: transparent; border: 2px solid var(--c); width: 12px; height: 8px; }
+.rg .legend span.tfr::before { border-style: dashed; }
+.rg .legend span.watch::before { background: color-mix(in srgb, var(--c) 35%, transparent); }
+.rg .legend span.md::before { border-style: dashed; }
+.rg .legend span.lsr::before { display: none; }
+.rg .legend span.lsr b { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%;
+  background: var(--c); color: #0d1117; font-size: 10px; margin-right: 3px; }
+.rg > .small { padding: 0 8px 8px; margin: 4px 0 0; }
+.rg-sheet {
+  position: absolute; left: 8px; right: 8px; top: 52px; z-index: 5; max-height: 70%; overflow: auto;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; box-shadow: 0 8px 30px #000a;
+}
+.rg-sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.rg-list { display: flex; flex-direction: column; gap: 4px; }
+.rg-row { justify-content: flex-start; gap: 10px; background: transparent; border-color: transparent; width: 100%; text-align: left; }
+.rg-row.on { border-color: var(--accent); }
+.rg-row b { min-width: 3.2em; }
+.rg-check { display: flex; align-items: center; gap: 10px; padding: 8px 2px; }
+.rg-check input { min-height: 0; width: 20px; height: 20px; }
+
+/* map markers */
+.rg-home { color: #fff; font-weight: 700; font-size: 18px; text-shadow: 0 0 3px #000, 0 0 2px #000; pointer-events: none; }
+.rg-place { color: #c9d1d9; font-size: 12px; white-space: nowrap; text-shadow: 0 0 3px var(--bg), 0 0 2px var(--bg); pointer-events: none; }
+.rg-place i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #c9d1d9; margin-right: 4px; vertical-align: 2px; }
+.rg-site { display: flex; align-items: center; gap: 3px; color: #8b949e; font: 600 10px/1 var(--mono); cursor: pointer; padding: 6px; }
+.rg-site i { width: 7px; height: 7px; border: 1.5px solid #8b949e; transform: rotate(45deg); }
+.rg-site.current { color: var(--accent); }
+.rg-site.far:not(.current) span { display: none; }
+.rg-site.current i { border-color: var(--accent); background: var(--accent); }
+.rg-site.tdwr i { width: 6px; height: 6px; border-color: #e8a33d; transform: none; border-radius: 50%; }
+.rg-site.tdwr.current i { border-color: var(--accent); }
+.rg-row .tdwr { color: #e8a33d; font-size: 10px; font-weight: 600; margin-left: 4px; }
+.rg-cursor { width: 22px; height: 22px; pointer-events: none;
+  background: linear-gradient(#ffd60a, #ffd60a) center / 2px 100% no-repeat, linear-gradient(#ffd60a, #ffd60a) center / 100% 2px no-repeat;
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
+.maplibregl-ctrl-attrib { font-size: 10px; }
+.rg-cellid { color: #e6edf3; font: 600 11px/1 var(--mono); text-shadow: 0 0 3px #000, 0 0 2px #000; pointer-events: none; }
+.rg-readout .storm { color: #ffd60a; }
+.rg-readout .ov { color: #c9d1d9; }
+.rg-readout .pfh { color: #a5d6ff; }
+.rg .legend span.pf::before { background: transparent; border: 2px solid var(--accent, #58a6ff); transform: rotate(45deg); width: 7px; height: 7px; }
+.rg-sub { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
+.rg-pf { display: flex; align-items: center; gap: 8px; }
+.rg-pf .rg-check { flex: 1 1 auto; min-width: 0; }
+.rg-pf .rg-check span { overflow-wrap: anywhere; }
+.rg-pf button { flex: none; width: 40px; justify-content: center; padding: 0; }
+.rg-pf-add { display: flex; gap: 8px; margin: 6px 0 4px; }
+.rg-pf-add input { flex: 1 1 auto; min-width: 0; }
+.rg .legend span.mk::before { background: transparent; }
+.rg .legend span.mk.cell::before { background: #e6edf3; border-radius: 50%; width: 7px; height: 7px; }
+.rg .legend span.mk.meso::before { border: 2px solid #ffd60a; border-radius: 50%; width: 8px; height: 8px; }
+.rg .legend span.mk.hail::before { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: #ff3b30; }
+.rg .legend span.mk.tvs::before { border-radius: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); background: #ff2828; }
+
+/* alerts: nearby warnings, threat tags, feed health */
+.alert .near { color: var(--accent); font-size: 12px; margin-left: 4px; }
+.alert .tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .03em; padding: 1px 5px; margin-left: 4px;
+  border-radius: 3px; background: color-mix(in srgb, var(--c) 30%, transparent); color: #fff; }
+.warn.feed { border-left: 3px solid #f85149; padding: 6px 10px; background: rgba(248, 81, 73, .08); }
+.banner.feed { --c: #f85149; }

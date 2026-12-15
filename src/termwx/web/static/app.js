@@ -81,7 +81,8 @@
   function afterRender(page) {
     tickTimes(main);
     if ($("#sky", main)) cleanup.push(startSky($("#sky", main)));
-    if ($("#radar", main)) cleanup.push(startRadar($("#radar", main)));
+    if ($("#radar", main)) cleanup.push(startRadarMap($("#radar", main)));
+    if ($("#push-card", main)) setupPush($("#push-card", main));
     clearInterval(autoTimer);
     if (AUTO_RELOAD[page]) autoTimer = setInterval(() => !document.hidden && scheduleReload(0), AUTO_RELOAD[page]);
   }
@@ -163,6 +164,7 @@
     es.onmessage = (ev) => {
       let msg;
       try { msg = JSON.parse(ev.data); } catch (_) { return; }
+      window.dispatchEvent(new CustomEvent("termwx:section", { detail: msg.section }));
       if ((SECTIONS[current] || []).includes(msg.section)) scheduleReload();
       if (TOPBAR_SECTIONS.includes(msg.section)) reloadTopbar();
     };
@@ -316,7 +318,28 @@
     return () => { stopped = true; clearInterval(timer); };
   }
 
-  // ── radar loop ──
+  // ── radar ──
+  // The interactive map (static/radar.js, MapLibre + WebGL2), loaded only on this page.
+  // Without WebGL2, or if the module can't load, fall back to server-drawn frames.
+  function startRadarMap(root) {
+    let stop = null, dead = false;
+    const fallback = (why) => {
+      if (dead) return;
+      if (why) console.warn("radar map unavailable, using images:", why);
+      $("#rg", root).hidden = true;
+      const png = $("#radar-png", root);
+      png.hidden = false;
+      stop = startRadar(png);
+    };
+    const hasGL = (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch (_) { return false; } })();
+    if (!hasGL) { fallback(); return () => { dead = true; if (stop) stop(); }; }
+    import(`/static/radar.js?v=${window.TERMWX.version}`)
+      .then((m) => (dead ? null : m.start($("#rg", root), { post, toast })))
+      .then((s) => { if (dead && s) s(); else if (s) stop = s; })
+      .catch((e) => fallback(e));
+    return () => { dead = true; if (stop) stop(); };
+  }
+
   function startRadar(root) {
     const img = $("#radar-img", root), map = $("#radar-map", root), msg = $("#radar-msg", root);
     const label = $("#radar-time", root), scrub = $("#radar-scrub", root), legend = $("#radar-legend", root);
@@ -443,6 +466,87 @@
     timer = setInterval(tickLoop, 600);
     refresh = setInterval(() => !document.hidden && meta(), 5 * 60 * 1000);
     return () => { stopped = true; clearInterval(timer); clearInterval(refresh); };
+  }
+
+  // ── phone notifications (web/push.py, sw.js) ──
+  function b64uBytes(s) {
+    const raw = atob((s + "=".repeat((4 - (s.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+    return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+  }
+  function sameKey(sub, key) {
+    const k = sub && sub.options && sub.options.applicationServerKey;
+    if (!k) return true; // can't tell: assume it's ours
+    const a = new Uint8Array(k), b = b64uBytes(key);
+    return a.length === b.length && a.every((x, i) => x === b[i]);
+  }
+  /** A browser push call that may never answer (no push service connection): give up after ms. */
+  function within(promise, ms, what) {
+    return Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error(what)), ms))]);
+  }
+  /** Ask again when a call goes unanswered: Firefox drops a push call made just as the worker starts. */
+  async function retrying(fn, tries, ms, what) {
+    for (let i = 1; ; i++) {
+      try { return await within(fn(), ms, what); } catch (e) { if (i >= tries) throw e; }
+    }
+  }
+  async function setupPush(card) {
+    if (card.dataset.push !== "on") return;
+    const status = $("#push-status", card), on = $("#push-on", card), off = $("#push-off", card), test = $("#push-test", card);
+    const show = (text, state) => {
+      status.textContent = text;
+      status.className = state === "on" ? "good" : state === "bad" ? "warn" : "dim";
+      on.hidden = state === "on" || state === "bad" || state === "none";
+      off.hidden = test.hidden = state !== "on";
+    };
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    if (!window.isSecureContext || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      show(ios && !standalone
+        ? "On iPhone and iPad, notifications only work from the home screen: tap Share → Add to Home Screen, open termwx from there, and come back here."
+        : "This browser can't receive push notifications (it needs HTTPS, as through tailscale serve).", "none");
+      return;
+    }
+    let info, reg, sub;
+    try {
+      info = await (await fetch("/push/key", { cache: "no-store" })).json();
+      reg = await within(navigator.serviceWorker.ready, 10000, "the app's background worker isn't running; reload the page");
+      sub = await retrying(() => reg.pushManager.getSubscription(), 4, 4000, "the browser's push service isn't answering");
+    } catch (e) { show(`Couldn't check notifications: ${e.message}`, "bad"); return; }
+    if (!info.available) { show("This server can't send notifications: install termwx[web].", "none"); return; }
+    if (sub && !sameKey(sub, info.key)) { await sub.unsubscribe().catch(() => {}); sub = null; }
+    if (Notification.permission === "denied") {
+      show("Notifications are blocked for this site. Allow them in the browser's (or iOS Settings → termwx) notification settings.", "bad");
+      return;
+    }
+    if (sub) {
+      const st = await post("push/status", { endpoint: sub.endpoint });
+      if (st && !st.subscribed) await post("push/subscribe", { subscription: sub.toJSON(), quiet: true }); // the server forgot it
+      show(`Alerts are on for this device (${st ? st.devices : "?"} device${st && st.devices === 1 ? "" : "s"} in all).`, "on");
+    } else {
+      show("Alerts are off for this device. Turn them on to hear about warnings with termwx closed.", "off");
+    }
+    on.onclick = async () => {
+      on.disabled = true;
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") { show("Notifications weren't allowed. Allow them in the browser's settings to turn alerts on.", "bad"); return; }
+        sub = await retrying(() => reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(info.key) }),
+          3, 15000, "the browser's push service isn't answering; try again in a minute");
+        const r = await post("push/subscribe", { subscription: sub.toJSON(), label: navigator.userAgent.slice(0, 80) });
+        if (r) show(r.delivered ? "Alerts are on. You should have a notification saying so." : "Alerts are on, but the test didn't go through: try Send a test.", "on");
+      } catch (e) {
+        show(`Couldn't turn alerts on: ${e.message}`, "bad");
+      } finally { on.disabled = false; }
+    };
+    off.onclick = async () => {
+      if (sub) { await post("push/unsubscribe", { endpoint: sub.endpoint }); await sub.unsubscribe().catch(() => {}); sub = null; }
+      show("Alerts are off for this device.", "off");
+    };
+    test.onclick = async () => {
+      if (!sub) return;
+      const r = await post("push/test", { endpoint: sub.endpoint });
+      if (r) toast(r.delivered ? "Test sent" : "The push service didn't accept it", !r.delivered);
+    };
   }
 
   // ── start ──

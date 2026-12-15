@@ -6,7 +6,30 @@
       "type": "Feature",
       "geometry": {
         "type": "Polygon",
-        "coordinates": [[[-81.10, 35.10], [-80.70, 35.10], [-80.70, 35.40], [-81.10, 35.40], [-81.10, 35.10]]]
+        "coordinates": [
+          [
+            [
+              -81.1,
+              35.1
+            ],
+            [
+              -80.7,
+              35.1
+            ],
+            [
+              -80.7,
+              35.4
+            ],
+            [
+              -81.1,
+              35.4
+            ],
+            [
+              -81.1,
+              35.1
+            ]
+          ]
+        ]
       },
       "properties": {
         "id": "urn:oid:2.49.0.1.840.0.test-svr",
@@ -42,6 +65,43 @@
         "description": "County-based, no polygon.",
         "effective": "2026-11-28T15:00:00-05:00",
         "expires": "2026-11-29T07:00:00-05:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "urn:oid:2.49.0.1.840.0.test-tor-watch",
+      "geometry": null,
+      "properties": {
+        "id": "urn:oid:2.49.0.1.840.0.test-tor-watch",
+        "areaDesc": "Cabarrus, NC; Gaston, NC; Mecklenburg, NC; Union, NC; York, SC",
+        "geocode": {
+          "SAME": [
+            "037025",
+            "037071",
+            "037119",
+            "037179",
+            "045091"
+          ],
+          "UGC": [
+            "NCC025",
+            "NCC071",
+            "NCC119",
+            "NCC179",
+            "SCC091"
+          ]
+        },
+        "status": "Actual",
+        "messageType": "Alert",
+        "severity": "Extreme",
+        "certainty": "Possible",
+        "urgency": "Future",
+        "event": "Tornado Watch",
+        "senderName": "NWS Greenville-Spartanburg SC",
+        "headline": "Tornado Watch issued November 28 at 4:00PM EST until November 28 at 11:00PM EST by NWS Greenville-Spartanburg SC",
+        "description": "TORNADO WATCH 50 IS IN EFFECT UNTIL 1100 PM EST.",
+        "effective": "2026-11-28T16:00:00-05:00",
+        "ends": "2026-11-28T23:00:00-05:00",
+        "expires": "2026-11-28T23:00:00-05:00"
       }
     }
   ]

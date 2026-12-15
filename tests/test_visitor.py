@@ -134,7 +134,7 @@ async def test_http_get_text(tmp_path):
 async def test_v_key_sends_visitor(tmp_path, monkeypatch):
     monkeypatch.setattr(quips, "SOURCES", {"only": [quips.dad_joke]})
     http = FakeHttp({"icanhazdadjoke": {"joke": "I'm reading a book about anti-gravity."}})
-    cfg = Config(path=tmp_path / "config.toml", location=CLT, desktop_notify=False, bell=False, animate=True)
+    cfg = Config(path=tmp_path / "config.toml", location=CLT, nearby_mi=0, desktop_notify=False, bell=False, animate=True)
     app = TermWx(cfg, http=http)
     async with app.run_test(size=(160, 50)) as pilot:
         await pilot.pause()

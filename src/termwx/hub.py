@@ -13,6 +13,7 @@ import asyncio
 import contextlib
 import logging
 from collections.abc import Awaitable, Callable
+from datetime import datetime
 from pathlib import Path
 
 from . import alerts as AL
@@ -23,6 +24,8 @@ from . import units as U
 from .api import awc, faa_notam, faa_tfr, geo, nws, openmeteo, swpc
 from .api import sats as S
 from .api.http import FetchError, Http
+from .api.overlays import OverlayFeed
+from .api.placefiles import PlacefileFeed
 from .aviation_models import AviationResult, StationChoice
 from .config import Config
 from .demo import demo_alerts, demo_tfr
@@ -34,6 +37,7 @@ from .models import (
     SpaceWeather,
     Weather,
 )
+from .nearby import KM_PER_MI
 from .sat_models import Catalog, SatState
 from .schedule import (
     AFD_EVERY,
@@ -55,7 +59,8 @@ SAT_ERRORS = AV_ERRORS
 TICK_EVERY = 30  # re-score the drone checklist; twilight and the window move with the clock
 
 # What a listener can be told changed.
-SECTIONS = ("location", "weather", "alerts", "space", "aviation", "discussion", "drone", "sats", "settings")
+SECTIONS = ("location", "weather", "alerts", "space", "aviation", "discussion", "drone", "sats", "settings",
+            "radar")
 
 
 class Hub:
@@ -70,6 +75,8 @@ class Hub:
     ):
         self.config = config
         self.http = http or Http()
+        self.radar_overlays = OverlayFeed()  # SPC outlook / discussions and storm reports for the radar map
+        self.radar_placefiles = PlacefileFeed()  # GRLevelX placefiles ([[radar.placefiles]])
         self.location_query = location_query
         self.demo_alert = demo_alert
         self.save_config = save_config
@@ -78,6 +85,11 @@ class Hub:
         self.alerts_result: AlertsResult | None = None
         self.panel_alerts: AlertsResult | None = None  # NWS (+ demo) only, as the alerts panel shows them
         self.all_alerts: list[Alert] = []  # NWS + demo + SWPC, worst first
+        self.alerts_ok_at: datetime | None = None  # the NWS last answered (not a cached copy)
+        self.alerts_started = datetime.now().astimezone()  # first asked, for this location
+        self._outage_pushed = False
+        self.push = None  # web.push.PushService when phones can be notified (set by the web server)
+        self._push_tasks: set[asyncio.Task] = set()
         self.space: SpaceWeather | None = None
         self.errors: dict[str, str] = {}
         self.aviation = AviationResult()
@@ -129,6 +141,8 @@ class Hub:
         for t in tasks:
             with contextlib.suppress(asyncio.CancelledError, Exception):
                 await t
+        if self._push_tasks:  # let notifications already on their way finish
+            await asyncio.wait(list(self._push_tasks), timeout=10)
         self._loops.clear()
         self._jobs.clear()
         await self.http.aclose()
@@ -224,6 +238,8 @@ class Hub:
             self.weather = None
             self.alerts_result = self.panel_alerts = None
             self.all_alerts = []
+            self.alerts_ok_at, self.alerts_started = None, datetime.now().astimezone()
+            self._outage_pushed = False
             self.discussion, self.discussion_error = None, ""
             self.drone_ticks.clear()
             self._reset_aviation()
@@ -291,11 +307,65 @@ class Hub:
         loc = self.location
         if loc is None:
             return
-        res = await nws.fetch_alerts(self.http, loc)
+        res = await nws.fetch_alerts(self.http, loc, self.config.nearby_mi * KM_PER_MI)
         if not loc.same_place(self.location):
             return
         self.alerts_result = res
+        self._alerts_health(res)
         self.refresh_alerts()
+
+    def _alerts_health(self, res: AlertsResult) -> None:
+        """Track when the NWS last answered; log failures and tell the phones about a long outage."""
+        now = datetime.now().astimezone()
+        if not res.supported:
+            return
+        if not res.stale and not res.error:
+            if self._outage_pushed:
+                log.info("NWS alerts reachable again")
+                self._push(AL.Notice("termwx: NWS alerts are back", "Alerts are updating again.", "termwx-outage",
+                                     False))
+            self.alerts_ok_at, self._outage_pushed = now, False
+            return
+        log.warning("NWS alerts: %s", res.error or "no answer; showing the last copy")
+        gone = now - (self.alerts_ok_at or self.alerts_started)
+        if gone >= AL.OUTAGE_NOTIFY_AFTER and not self._outage_pushed:
+            self._outage_pushed = True
+            text, _ = AL.health(self.alerts_ok_at, self.alerts_started, now)
+            self._push(AL.Notice("termwx can't reach the NWS", text.lstrip("⚠ ") + ". Check another source.",
+                                 "termwx-outage", True))
+
+    def set_nearby(self, miles: float) -> None:
+        self.config.nearby_mi = max(0.0, min(100.0, float(miles)))
+        self._save()
+        self._changed("settings", "alerts")
+        self._run("alerts", self.load_alerts)
+
+    def alerts_health(self) -> tuple[str, bool]:
+        return AL.health(self.alerts_ok_at, self.alerts_started)
+
+    def _announce(self) -> None:
+        """Push new warnings (and upgrades of old ones) to subscribed phones."""
+        push = self.push
+        if push is None or not push.subscriptions:
+            return  # nothing marked sent: a phone that subscribes later still hears about what's active
+        new = AL.to_announce(self.all_alerts, push.sent)
+        if not new:
+            return
+        place = self.location.name if self.location else ""
+        notices = [AL.notice(a, place, self.config.units) for _, a in new[:5]]
+        if len(new) > 5:
+            notices.append(AL.Notice(f"⚠ {len(new) - 5} more alerts", "Open termwx for the rest.", "termwx-more",
+                                     False))
+        push.mark_sent(k for k, _ in new)
+        for n in notices:
+            self._push(n)
+
+    def _push(self, notice: AL.Notice) -> None:
+        if self.push is None:
+            return
+        task = asyncio.create_task(self.push.send(notice))
+        self._push_tasks.add(task)
+        task.add_done_callback(self._push_tasks.discard)
 
     async def load_space(self) -> None:
         loc = self.location
@@ -315,6 +385,7 @@ class Hub:
         self.all_alerts, self.panel_alerts = AL.merge(self.alerts_result, self.space, self.demo_alert)
         self._changed("alerts")
         self._drone_changed()
+        self._announce()
 
     async def load_discussion(self) -> None:
         loc = self.location

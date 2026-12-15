@@ -117,7 +117,7 @@ class AlertBanner(Static):
             self.remove_class("-show")
             return
         self.add_class("-show", f"sev-{alerts[0].severity.lower()}")
-        self.update(R.banner_text(alerts))
+        self.update(R.banner_text(alerts, getattr(getattr(self.app, "config", None), "units", "imperial")))
 
     def _pulse(self) -> None:
         if self.alerts and self.alerts[0].rank >= 3:

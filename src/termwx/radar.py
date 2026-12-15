@@ -34,7 +34,17 @@ COUNTY_MAX_SPAN = {False: 150, True: 300}  # widest view that still draws counti
 STATE = (110, 118, 129, 255)  # #6e7681
 LABEL = (201, 209, 217, 255)
 MARKER = (255, 255, 255, 255)
+CURSOR = (255, 214, 10, 255)  # the sample cursor (i on the radar page)
 TFR = (191, 90, 242, 255)  # magenta
+# storm markers (nexrad.storms)
+TRACK = (230, 237, 243, 255)
+FORECAST = (160, 220, 255, 255)
+MESO = (255, 214, 10, 255)
+MESO_WEAK = (170, 150, 60, 255)
+HAIL = (255, 59, 48, 255)
+HAIL_BIG = (230, 60, 230, 255)
+HAIL_SMALL = (52, 199, 89, 255)
+TVS = (255, 40, 40, 255)
 WARNING_COLORS = {
     "Tornado Warning": (255, 45, 85),
     "Severe Thunderstorm Warning": (255, 214, 10),
@@ -44,7 +54,11 @@ WARNING_COLORS = {
     "Extreme Wind Warning": (255, 55, 255),
     "Dust Storm Warning": (210, 180, 140),
     "Flood Warning": (0, 160, 80),
+    # watches (drawn as shaded counties, not outlines): NWS's standard colors
+    "Tornado Watch": (255, 255, 0),
+    "Severe Thunderstorm Watch": (219, 112, 147),
 }
+WATCH_FILL_ALPHA = 56
 OTHER_WARNING = (139, 148, 158)
 
 # IEM's N0Q colormap: palette index i is (i / 2 - 32) dBZ. Tiles use exactly these colors,
@@ -139,6 +153,12 @@ class View:
         s = self.scale
         return (x - cx) * s + self.width / 2, (y - cy) * s + self.height / 2
 
+    def to_latlon(self, x: float, y: float) -> tuple[float, float]:
+        """The inverse of to_px: output pixel → (lat, lon)."""
+        cx, cy = self.center
+        s = self.scale
+        return world_latlon(cx + (x - self.width / 2) / s, cy + (y - self.height / 2) / s)
+
     def bounds(self) -> tuple[float, float, float, float]:
         """(west, south, east, north) in degrees."""
         cx, cy = self.center
@@ -230,6 +250,30 @@ def load_counties() -> list[list[int]]:
 
 
 @cache
+def load_county_fips() -> list[int]:
+    """The county FIPS code of each ring in load_counties(), same order."""
+    return _load("map_county_fips.json.gz")
+
+
+@cache
+def _county_index() -> dict[int, list[int]]:
+    out: dict[int, list[int]] = {}
+    for i, fips in enumerate(load_county_fips()):
+        out.setdefault(fips, []).append(i)
+    return out
+
+
+def county_rings(fips) -> list[list[int]]:
+    """Outline rings (map_counties layout) of these counties."""
+    rings, index = load_counties(), _county_index()
+    return [rings[i] for f in fips for i in index.get(f, ())]
+
+
+def is_watch(alert) -> bool:
+    return bool(getattr(alert, "counties", None)) and not alert.polygons
+
+
+@cache
 def load_places() -> list[list]:
     return _load("map_places.json.gz")
 
@@ -247,7 +291,12 @@ def cull(rings: list[list[int]], view: View) -> list[list[int]]:
 
 def states_in_view(view: View) -> list[str]:
     """Postal codes of the US states the view touches (for the NWS alerts area query)."""
-    w, s, e, n = _k_bounds(view)
+    return states_in_bbox(*view.bounds())
+
+
+def states_in_bbox(west: float, south: float, east: float, north: float) -> list[str]:
+    w, s = math.floor(west * 1000), math.floor(south * 1000)
+    e, n = math.ceil(east * 1000), math.ceil(north * 1000)
     out = []
     for st in load_states():
         if st["id"] and any(r[2] >= w and r[0] <= e and r[3] >= s and r[1] <= n for r in st["rings"]):
@@ -350,17 +399,48 @@ def compose(
     home: tuple[float, float] | None = None,
     places: list[Place] = (),
     font_px: int = 0,
+    cursor: tuple[float, float] | None = None,
+    markers=None,
+    overlays=None,
+    placefiles=(),
 ) -> Image.Image:
     """Base map + radar + outlines. `home` and `places` are drawn into the image only
     when given (graphics mode); the half-block renderer overlays them as text instead.
+    `markers` (nexrad.storms.Markers) are drawn in both; storm IDs only with a font.
+    `warnings` may include watches (alerts with counties and no polygon): their counties are
+    shaded under the radar. `overlays` (overlays.Overlays): SPC outlook and mesoscale
+    discussion outlines, and storm reports. `placefiles`: (placefile.Placefile, {icon file
+    number: RGBA sheet}) pairs, drawn over the warnings and under the storm markers.
 
     warnings: objects with .event and .polygons ([(lat, lon), …] rings); tfrs: objects with .polygons.
     """
     img = base.copy()
+    watches = sorted((w for w in warnings if is_watch(w)), key=lambda a: -warning_rank(a.event))
+    warnings = [w for w in warnings if not is_watch(w)]
+    watch_rings = [(w, cull(county_rings(w.counties), view)) for w in watches]
+    if watch_rings:
+        shade = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        sd = ImageDraw.Draw(shade)
+        for w, rings in watch_rings:
+            for ring in rings:
+                sd.polygon(_ring_px(ring, view), fill=warning_color(w.event) + (WATCH_FILL_ALPHA,))
+        img.alpha_composite(shade)
     if radar is not None:
         img.alpha_composite(radar)
     draw = ImageDraw.Draw(img)
     width = 3 if view.width > 400 else 1
+    thin = 2 if view.width > 400 else 1
+    if overlays is not None:
+        for o in overlays.outlook:
+            for poly in o.polygons:
+                draw.line(_poly_px(poly, view), fill=_rgb(o.color), width=thin)
+    for w, rings in watch_rings:
+        for ring in rings:
+            draw.line(_ring_px(ring, view), fill=warning_color(w.event) + (255,), width=1)
+    if overlays is not None:
+        for md in overlays.mds:
+            for poly in md.polygons:
+                draw.line(_poly_px(poly, view), fill=_rgb(MD_LINE), width=width)
     for t in tfrs:
         for poly in t.polygons:
             draw.line(_poly_px(poly, view), fill=TFR, width=width)
@@ -368,6 +448,12 @@ def compose(
     for w in sorted(warnings, key=lambda a: -warning_rank(a.event)):
         for poly in w.polygons:
             draw.line(_poly_px(poly, view), fill=warning_color(w.event) + (255,), width=width)
+    if placefiles:
+        draw_placefiles(img, view, placefiles, font_px)
+    if overlays is not None and overlays.reports:
+        draw_reports(draw, view, overlays.reports, font_px)
+    if markers:
+        draw_markers(draw, view, markers, font_px)
     if places:
         font = _font(font_px)
         for p in places:
@@ -380,7 +466,156 @@ def compose(
         r = max(4, font_px // 2)
         draw.line((x - r, y, x + r, y), fill=MARKER, width=2)
         draw.line((x, y - r, x, y + r), fill=MARKER, width=2)
+    if cursor is not None:
+        x, y = view.to_px(*cursor)
+        r = max(6, font_px)
+        for w, fill in ((4, BG), (2, CURSOR)):
+            draw.line((x - r, y, x - r // 3, y), fill=fill, width=w)
+            draw.line((x + r // 3, y, x + r, y), fill=fill, width=w)
+            draw.line((x, y - r, x, y - r // 3), fill=fill, width=w)
+            draw.line((x, y + r // 3, x, y + r), fill=fill, width=w)
     return img
+
+
+MD_LINE = "#0a84ff"
+PF_FONT_PX = 12  # GRLevelX sizes are for ~12 px text; scale them to the terminal's font
+
+
+def _pf_icon(cell: Image.Image, f, angle: float, k: float) -> Image.Image:
+    """An icon cell scaled by k and rotated clockwise about its hotspot, which ends up at the center."""
+    if k != 1:
+        cell = cell.resize((max(1, round(cell.width * k)), max(1, round(cell.height * k))), Image.LANCZOS)
+    hx, hy = f.hx * k, f.hy * k
+    half = math.ceil(max(math.hypot(x - hx, y - hy) for x in (0, cell.width) for y in (0, cell.height))) + 1
+    canvas = Image.new("RGBA", (2 * half, 2 * half), (0, 0, 0, 0))
+    canvas.alpha_composite(cell, (round(half - hx), round(half - hy)))
+    return canvas.rotate(-angle, resample=Image.BICUBIC) if angle % 360 else canvas
+
+
+def draw_placefiles(img: Image.Image, view: View, placefiles, font_px: int = 0) -> None:
+    """GRLevelX placefiles: filled polygons and triangles, lines, then (with a font) icons and text.
+    Items whose Threshold is shorter than the view's center-to-edge distance are left out."""
+    from . import placefile as PF
+
+    span = view.span_mi
+    w, s, e, n = view.bounds()
+    pad_lon, pad_lat = (e - w) * 0.05, (n - s) * 0.05
+    k = max(0.5, font_px / PF_FONT_PX) if font_px else 0.0
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+
+    def near(lat: float, lon: float) -> bool:
+        return w - pad_lon <= lon <= e + pad_lon and s - pad_lat <= lat <= n + pad_lat
+
+    def touches(pts) -> bool:
+        lats, lons = [p[0] for p in pts], [p[1] for p in pts]
+        return max(lons) >= w and min(lons) <= e and max(lats) >= s and min(lats) <= n
+
+    cache: dict = {}
+    for pf, sheets in placefiles:
+        for poly in pf.polygons:
+            if PF.visible(poly, span) and touches(poly.points):
+                draw.polygon([view.to_px(*p) for p in poly.points], fill=poly.color)
+        for ln in pf.lines:
+            if PF.visible(ln, span) and touches(ln.points):
+                draw.line([view.to_px(*p) for p in ln.points], fill=ln.color,
+                          width=max(1, round(ln.width * k)) if k else 1, joint="curve")
+        if not k:
+            continue  # half-blocks: icons become glyphs (render_radar.placefile_glyphs); no text
+        for ic in pf.icons:
+            f, sheet = pf.icon_files.get(ic.file), sheets.get(ic.file)
+            if f is None or sheet is None or not PF.visible(ic, span) or not near(ic.lat, ic.lon):
+                continue
+            key = (id(sheet), ic.file, ic.index, round(ic.angle) % 360)
+            if key not in cache:
+                cell = PF.icon_cell(sheet, f, ic.index)
+                cache[key] = None if cell is None else _pf_icon(cell, f, ic.angle, k)
+            icon = cache[key]
+            if icon is None:
+                continue
+            x, y = view.to_px(ic.lat, ic.lon)
+            x, y = x + ic.dx * k, y - ic.dy * k
+            layer.paste(icon, (round(x - icon.width / 2), round(y - icon.height / 2)), icon)  # clips at edges
+        for tx in pf.texts:
+            if not PF.visible(tx, span) or not near(tx.lat, tx.lon):
+                continue
+            x, y = view.to_px(tx.lat, tx.lon)
+            px = max(8, round(tx.size * k))
+            draw.text((x + tx.dx * k, y - tx.dy * k), tx.text, fill=tx.color, font=_font(px), anchor="mm",
+                      stroke_width=max(1, px // 8), stroke_fill=BG)
+    img.alpha_composite(layer)
+
+
+def _rgb(hex_color: str) -> tuple[int, int, int, int]:
+    h = hex_color.lstrip("#")
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 255
+
+
+def draw_reports(draw: ImageDraw.ImageDraw, view: View, reports, font_px: int = 0) -> None:
+    """Storm reports: a colored dot each, with its letter (T, H, G, D, F…) when there's a font."""
+    w, s, e, n = view.bounds()
+    r = max(2, font_px // 2, round(view.width / 200))
+    font = _font(max(8, int(font_px * 0.8))) if font_px else None
+    for rep in sorted(reports, key=lambda x: x.kind == "T"):  # tornadoes on top
+        if not (w <= rep.lon <= e and s <= rep.lat <= n):
+            continue
+        x, y = view.to_px(rep.lat, rep.lon)
+        draw.ellipse((x - r, y - r, x + r, y + r), fill=_rgb(rep.color), outline=BG)
+        if font is not None:
+            draw.text((x, y), rep.letter, fill=BG, font=font, anchor="mm")
+
+
+def hail_color(h) -> tuple[int, int, int, int] | None:
+    """Big stones magenta, severe red, likely-but-small green; unlikely hail isn't drawn."""
+    if h.size_in >= 2.0:
+        return HAIL_BIG
+    if h.posh >= 50 or h.size_in >= 1.0:
+        return HAIL
+    if h.poh >= 50:
+        return HAIL_SMALL
+    return None
+
+
+def draw_markers(draw: ImageDraw.ImageDraw, view: View, markers, font_px: int = 0) -> None:
+    """Storm tracks (past solid, forecast light blue with 15-minute ticks), mesocyclone rings
+    to scale, hail triangles and TVS (inverted red triangles)."""
+    px_km = view.width / (view.span_mi * MILE_M / 1000)
+    s = max(3, font_px // 3, round(view.width / 160))  # symbol size
+    line = 2 if view.width > 400 else 1
+    for c in markers.cells:
+        if len(c.past) > 1:
+            draw.line([view.to_px(*p) for p in c.past], fill=TRACK, width=line)
+        if len(c.forecast) > 1:
+            pts = [view.to_px(*p) for p in c.forecast]
+            draw.line(pts, fill=FORECAST, width=line)
+            for x, y in pts[1:]:
+                draw.ellipse((x - s / 2, y - s / 2, x + s / 2, y + s / 2), outline=FORECAST, width=1)
+        x, y = view.to_px(c.lat, c.lon)
+        draw.ellipse((x - s / 2, y - s / 2, x + s / 2, y + s / 2), fill=TRACK, outline=BG)
+        if font_px and view.span_mi <= 160:
+            draw.text((x + s, y - s), c.id, fill=TRACK, font=_font(int(font_px * 0.8)), anchor="lb",
+                      stroke_width=max(1, font_px // 8), stroke_fill=BG)
+    for m in markers.mesos:
+        x, y = view.to_px(m.lat, m.lon)
+        r = max(s, m.radius_km * px_km)
+        strong = (m.rank or 0) >= 5
+        draw.ellipse((x - r, y - r, x + r, y + r), outline=MESO if strong else MESO_WEAK,
+                     width=line + 1 if strong else 1)
+    for h in markers.hail:
+        color = hail_color(h)
+        if color is None:
+            continue
+        x, y = view.to_px(h.lat, h.lon)
+        y -= s * 1.5  # above the cell's dot
+        draw.polygon([(x, y - s), (x - s, y + s * 0.7), (x + s, y + s * 0.7)], fill=color, outline=BG)
+    for tv in markers.tvs:
+        x, y = view.to_px(tv.lat, tv.lon)
+        k = s * 1.6
+        tri = [(x, y + k), (x - k, y - k * 0.7), (x + k, y - k * 0.7)]
+        if tv.elevated:
+            draw.polygon(tri, outline=TVS, width=line + 1)
+        else:
+            draw.polygon(tri, fill=TVS, outline=BG)
 
 
 @cache

@@ -12,6 +12,7 @@ from pathlib import Path
 from .api.sats import MAX_HOURS, MIN_HOURS
 from .drone import DroneLimits
 from .models import Location
+from .overlays import DEFAULT_LAYERS
 from .units import IMPERIAL, METRIC
 
 
@@ -55,6 +56,23 @@ class SatSettings:
 
 
 RADAR_GRAPHICS = ("auto", "off")
+RADAR_BASEMAPS = ("outlines", "streets")
+
+
+@dataclass
+class PlacefileSetting:
+    """One [[radar.placefiles]] entry: a GRLevelX placefile drawn on the radar."""
+
+    url: str
+    enabled: bool = True
+
+
+def placefile_url_ok(url) -> bool:
+    return (isinstance(url, str) and url.startswith(("http://", "https://")) and len(url) <= 1000
+            and "://" in url and bool(url.split("://", 1)[1].split("/", 1)[0]) and not any(c.isspace() for c in url))
+
+
+MAX_PLACEFILES = 16
 
 
 @dataclass
@@ -64,9 +82,19 @@ class RadarSettings:
     graphics: str = "auto"  # "auto": kitty/sixel images when the terminal supports them; "off": half-blocks
     span_mi: float = 150.0  # width of the view, remembered when zooming
     counties: bool = True
+    site: str = "auto"  # a NEXRAD site id like "KGSP", or "auto" for the one nearest your location
+    product: str = "ref"  # nexrad.products key: "ref", "vel", …
+    tilt: int = 0  # 0 = lowest elevation
+    basemap: str = "outlines"  # web map only: "outlines" (bundled) or "streets" (OpenFreeMap tiles)
+    markers: bool = True  # the radar's storm tracks, hail, mesocyclones and TVS (t toggles)
+    layers: list[str] = field(default_factory=lambda: list(DEFAULT_LAYERS))  # overlays shown (o toggles)
+    placefiles: list[PlacefileSetting] = field(default_factory=list)  # [[radar.placefiles]]
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        """The plain [radar] keys (placefiles are written as their own tables)."""
+        d = asdict(self)
+        d.pop("placefiles")
+        return d
 
     @classmethod
     def from_dict(cls, d: dict) -> RadarSettings:
@@ -78,6 +106,21 @@ class RadarSettings:
             out.span_mi = max(10.0, min(1500.0, float(v)))
         if isinstance(d.get("counties"), bool):
             out.counties = d["counties"]
+        if isinstance(d.get("markers"), bool):
+            out.markers = d["markers"]
+        if isinstance(d.get("layers"), list):
+            out.layers = [x for x in DEFAULT_LAYERS if x in d["layers"]]
+        out.placefiles = parse_placefiles(d.get("placefiles"))
+        site = d.get("site")
+        if isinstance(site, str) and (site.lower() == "auto" or (site.isalnum() and 3 <= len(site) <= 4)):
+            out.site = "auto" if site.lower() == "auto" else site.upper()
+        if isinstance(d.get("product"), str) and d["product"].isalnum():
+            out.product = d["product"].lower()
+        if d.get("basemap") in RADAR_BASEMAPS:
+            out.basemap = d["basemap"]
+        tilt = d.get("tilt")
+        if isinstance(tilt, int) and not isinstance(tilt, bool):
+            out.tilt = max(0, min(3, tilt))
         return out
 
 
@@ -90,6 +133,7 @@ class Config:
     bell: bool = True
     animate: bool = True
     visitor: bool = True
+    nearby_mi: float = 25.0  # also alert for storm warnings this close, or in your county (0: only over you)
     aviation_station: str = ""  # explicit ICAO override; empty = nearest METAR station
     drone: DroneLimits = field(default_factory=DroneLimits)
     sats: SatSettings = field(default_factory=SatSettings)
@@ -109,6 +153,9 @@ class Config:
         for key in ("desktop_notify", "bell", "animate", "visitor"):
             if isinstance(data.get(key), bool):
                 setattr(cfg, key, data[key])
+        v = data.get("nearby_mi")
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v):
+            cfg.nearby_mi = max(0.0, min(100.0, float(v)))
         if isinstance(data.get("aviation_station"), str):
             cfg.aviation_station = data["aviation_station"].strip().upper()
         if isinstance(data.get("drone"), dict):
@@ -133,6 +180,7 @@ class Config:
             f"bell = {_b(self.bell)}",
             f"animate = {_b(self.animate)}",
             f"visitor = {_b(self.visitor)}",
+            f"nearby_mi = {_v(float(self.nearby_mi))}",
         ]
         if self.aviation_station:
             lines.append(f"aviation_station = {_q(self.aviation_station)}")
@@ -140,6 +188,8 @@ class Config:
         lines += ["[drone]", *(f"{k} = {_v(v)}" for k, v in self.drone.to_dict().items()), ""]
         lines += ["[sats]", *(f"{k} = {_v(v)}" for k, v in self.sats.to_dict().items()), ""]
         lines += ["[radar]", *(f"{k} = {_v(v)}" for k, v in self.radar.to_dict().items()), ""]
+        for pf in self.radar.placefiles:
+            lines += ["[[radar.placefiles]]", f"url = {_q(pf.url)}", f"enabled = {_b(pf.enabled)}", ""]
         if self.location:
             lines += ["[location]", *_table(self.location), ""]
         for fav in self.favorites:
@@ -159,6 +209,18 @@ class Config:
             return False
         self.favorites.append(loc)
         return True
+
+
+def parse_placefiles(items) -> list[PlacefileSetting]:
+    """[{url, enabled}, …] from TOML or a phone, keeping the valid, distinct ones."""
+    out: list[PlacefileSetting] = []
+    for it in items if isinstance(items, list) else []:
+        if not isinstance(it, dict) or not placefile_url_ok(it.get("url")):
+            continue
+        if any(p.url == it["url"] for p in out) or len(out) >= MAX_PLACEFILES:
+            continue
+        out.append(PlacefileSetting(it["url"], it.get("enabled") is not False))
+    return out
 
 
 def _q(s: str) -> str:

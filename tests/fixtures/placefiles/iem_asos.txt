@@ -1,0 +1,78 @@
+Title: Iowa ASOS Only
+Refresh: 5
+Color: 200 200 255
+IconFile: 1, 18, 32, 2, 31, "https://mesonet.agron.iastate.edu/request/grx/windbarbs.png"
+IconFile: 2, 15, 15, 8, 8, "https://mesonet.agron.iastate.edu/request/grx/cloudcover.png"
+Font: 1, 11, 1, "Courier New"
+Object: 41.0184305556,-93.3607694444
+  Threshold: 999
+  Icon: 0,0,230,1,3
+  Icon: 0,0,000,2,5,"CHARITON @ 07 Dec 08:55 PM\nTemp: 37.4F (Dew: 28.4F)\nWind: SW @ 11kt\n"
+  Threshold: 150
+  Text:  -17, 13, 1, " 37 "
+  Text:  -17, -13, 1, " 28 "
+ End:
+
+Object: 41.0187888889,-94.3607972222
+  Threshold: 999
+  Icon: 0,0,230,1,3
+  Icon: 0,0,000,2,5,"CRESTON @ 07 Dec 08:55 PM\nTemp: 33.8F (Dew: 28.4F)\nWind: SW @ 11kt\n"
+  Threshold: 150
+  Text:  -17, 13, 1, " 34 "
+  Text:  -17, -13, 1, " 28 "
+ End:
+
+Object: 40.6614833333,-91.3267166667
+  Threshold: 999
+  Icon: 0,0,190,1,3
+  Icon: 0,0,000,2,5,"FORT MADISON @ 07 Dec 08:55 PM\nTemp: 39.2F (Dew: 30.2F)\nWind: SSW @ 11kt\n"
+  Threshold: 150
+  Text:  -17, 13, 1, " 39 "
+  Text:  -17, -13, 1, " 30 "
+ End:
+
+Object: 41.2984472222,-93.1113916667
+  Threshold: 999
+  Icon: 0,0,220,1,3
+  Icon: 0,0,000,2,5,"Knoxville @ 07 Dec 08:55 PM\nTemp: 37.4F (Dew: 28.4F)\nWind: SW @ 12kt\n"
+  Threshold: 150
+  Text:  -17, 13, 1, " 37 "
+  Text:  -17, -13, 1, " 28 "
+ End:
+
+Object: 40.4614611111,-91.4273916667
+  Threshold: 999
+  Icon: 0,0,220,1,2
+  Icon: 0,0,000,2,5,"KEOKUK MUNI @ 07 Dec 08:55 PM\nTemp: 37.4F (Dew: 30.2F)\nWind: SW @ 9kt\n"
+  Threshold: 150
+  Text:  -17, 13, 1, " 37 "
+  Text:  -17, -13, 1, " 30 "
+ End:
+
+Object: 40.7241527778,-95.0222722222
+  Threshold: 999
+  Icon: 0,0,190,1,2
+  Icon: 0,0,000,2,5,"CLARINDA @ 07 Dec 08:55 PM\nTemp: 32F (Dew: 28.4F)\nWind: SSW @ 8kt\n"
+  Threshold: 150
+  Text:  -17, 13, 1, " 32 "
+  Text:  -17, -13, 1, " 28 "
+ End:
+
+Object: 42.6831388889,-91.9759888889
+  Threshold: 999
+  Icon: 0,0,210,1,2
+  Icon: 0,0,000,2,5,"OELWEIN @ 07 Dec 08:55 PM\nTemp: 32F (Dew: 33.8F)\nWind: SSW @ 8kt\n"
+  Threshold: 150
+  Text:  -17, 13, 1, " 32 "
+  Text:  -17, -13, 1, " 34 "
+ End:
+
+Object: 42.5972277778,-95.2399194444
+  Threshold: 999
+  Icon: 0,0,250,1,3
+  Icon: 0,0,000,2,5,"Storm Lake @ 07 Dec 08:55 PM\nTemp: 35.6F (Dew: 28.4F)\nWind: WSW @ 11kt\n"
+  Threshold: 150
+  Text:  -17, 13, 1, " 36 "
+  Text:  -17, -13, 1, " 28 "
+ End:
+

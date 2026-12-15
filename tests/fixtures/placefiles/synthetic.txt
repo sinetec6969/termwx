@@ -1,0 +1,57 @@
+; A made-up placefile exercising most of the GRLevelX format, around Charlotte NC.
+// Names are invented; the layout copies a spotter-position feed.
+Refresh: 2
+Threshold: 999
+Title: Test Spotters & Shapes
+Font: 1, 13, 0, "Courier New"
+Font: 2, 18, 1, "Arial"
+IconFile: 1, 32, 32, 16, 16, "storm_attribute.png"
+
+Object: 35.30, -80.75
+Threshold: 999
+Icon: 0,0,000,1,1,"Pat Example\n" "2026-12-07 21:30 UTC\nSTATIONARY"
+Text: 15, 10, 1, "Pat Example"
+Line: 2, 0
+ 0, 0
+ 10, 10
+End:
+End:
+
+Object: 35.10, -81.00
+Icon: 0,0,045,1,10,"Sam Placeholder\nMOVING NE"
+Threshold: 60
+Text: 15, -10, 1, "Sam P."
+End:
+
+Color: 255 0 0 128
+Polygon:
+ 35.40, -81.10, 0, 128, 255, 96
+ 35.40, -80.90
+ 35.25, -80.90
+ 35.25, -81.10
+End:
+
+Triangles:
+ 35.00, -80.70, 255, 200, 0
+ 35.10, -80.60
+ 35.00, -80.50
+ 34.90, -80.70
+ 34.95, -80.60
+End:
+
+Color: 0, 255, 255
+Line: 3, 0, "Test track A"
+ 35.20, -81.20
+ 35.25, -81.00
+ 35.30, -80.80
+End:
+
+Threshold: 20
+Place: 35.2271, -80.8431, Uptown
+Text: 35.15, -80.80, 2, "BIG LABEL"
+Icon: 35.18, -80.95, 270, 1, 99, "off the sheet"
+Icon: 91, 0, 0, 1, 1, "bad latitude"
+TimeRange: 2026-12-07T21:00:00Z 2026-12-07T22:00:00Z
+this line is not a statement
+Line: 1, 0
+ 35.0, -81.0

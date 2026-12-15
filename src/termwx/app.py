@@ -5,33 +5,61 @@ from __future__ import annotations
 import asyncio
 import random
 import shutil
+from datetime import datetime
 from pathlib import Path
 
+from rich.console import Group
 from rich.markup import escape
 from rich.text import Text
 from textual import on, work
 from textual.app import App, ComposeResult
 from textual.binding import Binding
-from textual.css.query import NoMatches
 from textual.containers import Horizontal, Vertical, VerticalScroll
+from textual.css.query import NoMatches
 from textual.widgets import Footer, Static
 
-from rich.console import Group
-
-from . import alerts as AL, aviation as A, drone as D, orbit, render as R, render_aviation as RA, render_drone as RD, render_sats as RS, units as U, wmo
+from . import alerts as AL
+from . import aviation as A
+from . import drone as D
+from . import orbit, wmo
+from . import render as R
+from . import render_aviation as RA
+from . import render_drone as RD
+from . import render_sats as RS
+from . import units as U
 from .alerts import swpc_as_alerts  # noqa: F401  (kept importable from here)
-from .api import awc, faa_notam, faa_tfr, geo, nws, openmeteo, quips, sats as S, swpc
+from .api import awc, faa_notam, faa_tfr, geo, nws, openmeteo, quips, swpc
+from .api import sats as S
 from .api.http import FetchError, Http
+from .api.level3 import ScanCache as RadarScans
+from .api.overlays import OverlayFeed
+from .api.placefiles import PlacefileFeed
 from .api.radar import TileCache as RadarTiles
 from .aviation_models import AviationResult, StationChoice
 from .config import Config
 from .demo import demo_alerts, demo_tfr
-from .models import Alert, AlertsResult, ForecastDiscussion, Location, SpaceWeather, Weather
+from .models import (
+    Alert,
+    AlertsResult,
+    ForecastDiscussion,
+    Location,
+    SpaceWeather,
+    Weather,
+)
+from .nearby import KM_PER_MI
 from .sat_models import Catalog, SatState
 from .scene import SceneState
 from .schedule import (
-    AFD_EVERY, ALERTS_EVERY, HAZARDS_EVERY, METAR_EVERY, PASSES_EVERY, SATS_CHECK_EVERY, SPACE_EVERY, TAF_EVERY,
-    WEATHER_EVERY, WINDS_EVERY,
+    AFD_EVERY,
+    ALERTS_EVERY,
+    HAZARDS_EVERY,
+    METAR_EVERY,
+    PASSES_EVERY,
+    SATS_CHECK_EVERY,
+    SPACE_EVERY,
+    TAF_EVERY,
+    WEATHER_EVERY,
+    WINDS_EVERY,
 )
 from .screens import AUTO, AlertsScreen, HelpScreen, LocationScreen, SpaceScreen
 from .screens_aviation import AviationScreen, DiscussionScreen
@@ -91,7 +119,9 @@ class TermWx(App):
         self.alerts_result: AlertsResult | None = None
         self.space: SpaceWeather | None = None
         self.all_alerts: list[Alert] = []
-        self.seen_alert_ids: set[str] = set()
+        self.seen_alert_ids: set[str] = set()  # alerts.announce_key of everything announced
+        self.alerts_ok_at: datetime | None = None  # the NWS last answered (not a cached copy)
+        self.alerts_started = datetime.now().astimezone()
         self.errors: dict[str, str] = {}
         self.aviation = AviationResult()
         self.discussion: ForecastDiscussion | None = None
@@ -108,6 +138,9 @@ class TermWx(App):
         self._sat_all = Catalog()  # every FM/APRS satellite; self.sats.catalog is narrowed to [sats] track
         self._sat_missing: list[str] = []
         self.radar_tiles = RadarTiles()  # decoded radar tiles, kept across visits to the radar page
+        self.radar_scans = RadarScans()  # decoded single-site scans, likewise
+        self.radar_overlays = OverlayFeed()  # SPC outlook / discussions and storm reports
+        self.radar_placefiles = PlacefileFeed()  # GRLevelX placefiles ([[radar.placefiles]])
 
     # ── layout ───────────────────────────────────────────────────────────────
     def compose(self) -> ComposeResult:
@@ -191,6 +224,7 @@ class TermWx(App):
         if changed:
             self.weather = None
             self.alerts_result = None
+            self.alerts_ok_at, self.alerts_started = None, datetime.now().astimezone()
             self.discussion, self.discussion_error = None, ""
             self.drone_ticks.clear()
             for pid in ("current", "hourly", "forecast", "alerts"):
@@ -249,10 +283,12 @@ class TermWx(App):
         loc = self.location
         if loc is None:
             return
-        res = await nws.fetch_alerts(self.http, loc)
+        res = await nws.fetch_alerts(self.http, loc, self.config.nearby_mi * KM_PER_MI)
         if not loc.same_place(self.location):
             return
         self.alerts_result = res
+        if res.supported and not res.stale and not res.error:
+            self.alerts_ok_at = datetime.now().astimezone()
         self.refresh_alerts()
 
     @work(exclusive=True, group="space")
@@ -597,7 +633,9 @@ class TermWx(App):
 
     def _render_alerts(self, res: AlertsResult, width: int):
         afd = RA.discussion_indicator(self.discussion, "")
-        return Group(R.alerts_summary(res), afd) if afd.plain else R.alerts_summary(res)
+        summary = R.alerts_summary(res, self.config.units, AL.health(self.alerts_ok_at, self.alerts_started),
+                                   self.config.nearby_mi)
+        return Group(summary, afd) if afd.plain else summary
 
     def _tick(self) -> None:
         """Keep ages honest: redraw everything that shows "N minutes ago"."""
@@ -620,17 +658,19 @@ class TermWx(App):
 
         self._drone_changed()
 
-        new = [a for a in all_alerts if a.id not in self.seen_alert_ids]
-        if new:
-            self.seen_alert_ids.update(a.id for a in new)
-            self.announce(new)
+        fresh = AL.to_announce(all_alerts, self.seen_alert_ids)  # new warnings and upgrades; not every update
+        if fresh:
+            self.seen_alert_ids.update(k for k, _ in fresh)
+            self.announce([a for _, a in fresh])
 
     def announce(self, alerts: list[Alert]) -> None:
         if self.config.bell:
             self.bell()
         for a in alerts[:3]:
             sev = "error" if a.rank >= 3 else "warning"
-            self.notify(f"{escape(a.headline or a.event)}\n[dim]press w for details[/dim]", title=f"⚠ {escape(a.event)}", severity=sev, timeout=12)
+            where = R.where_text(a, self.config.units)
+            text = escape(f"{where}: {a.headline or a.event}" if where else a.headline or a.event)
+            self.notify(f"{text}\n[dim]press w for details[/dim]", title=f"⚠ {escape(a.event)}", severity=sev, timeout=12)
         if len(alerts) > 3:
             self.notify(f"+{len(alerts) - 3} more alerts — press w", severity="warning")
         if self.config.desktop_notify and shutil.which("notify-send"):
@@ -639,11 +679,11 @@ class TermWx(App):
 
     @work(group="notify")
     async def _desktop_notify(self, a: Alert) -> None:
-        urgency = "critical" if a.rank >= 3 else "normal"
-        where = f" – {self.location.label}" if self.location else ""
+        urgency = "critical" if a.rank >= 3 or AL.is_urgent(a) else "normal"
+        n = AL.notice(a, self.location.name if self.location else "", self.config.units)
         try:
             proc = await asyncio.create_subprocess_exec(
-                "notify-send", "-a", "termwx", "-u", urgency, f"⚠ {a.event}{where}", a.headline or a.event,
+                "notify-send", "-a", "termwx", "-u", urgency, n.title, n.body or a.headline or a.event,
                 stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL,
             )
             await proc.wait()

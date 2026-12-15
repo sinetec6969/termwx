@@ -36,7 +36,7 @@
 </div>
 <div id="toast" role="status" hidden></div>
 <span id="measure" aria-hidden="true">0000000000</span>
-<script>window.TERMWX = {sections: {{ sections|tojson }}};</script>
+<script>window.TERMWX = {sections: {{ sections|tojson }}, version: {{ version|tojson }}};</script>
 <script src="/static/app.js?v={{ version }}" defer></script>
 </body>
 </html>

@@ -1,9 +1,10 @@
 {% from "_macros.html" import ago, card %}
 {% call card('Active alerts' ~ (' (' ~ alerts|length ~ ')' if alerts else ''), note=('⚠ cached' if stale else '')) %}
+{% if health_bad %}<p class="warn feed"><b>{{ health }}.</b> Check another source (Wireless Emergency Alerts, a NOAA weather radio, weather.gov).</p>{% endif %}
 {% if alerts %}
 {% for a in alerts %}
 <details class="alert" data-key="alert-{{ a.id }}" style="--c:{{ a.color }}"{% if loop.first %} open{% endif %}>
-  <summary><span class="sev">{{ a.severity|upper }}</span> <b>{{ a.event }}</b><br><small class="dim">{{ a.source }}{% if a.when %} · {{ a.when }}{% endif %}</small></summary>
+  <summary><span class="sev">{{ a.severity|upper }}</span> <b>{{ a.event }}</b>{% if a.where %} <span class="near">{{ a.where }}</span>{% endif %}{% for t in a.tags %} <span class="tag">{{ t }}</span>{% endfor %}<br><small class="dim">{{ a.source }}{% if a.when %} · {{ a.when }}{% endif %}</small></summary>
   {% if a.headline %}<p><b>{{ a.headline }}</b></p>{% endif %}
   <dl class="kv">
     <dt>Urgency</dt><dd>{{ a.urgency or '--' }} · certainty {{ a.certainty or '--' }}</dd>
@@ -17,7 +18,26 @@
 {% else %}
 <p class="{{ 'good' if empty.startswith('✓') else 'dim' }}">{{ empty }}</p>
 {% endif %}
-<div class="foot dim">api.weather.gov · SWPC {{ ago(fetched, 'updated ') }}</div>
+<div class="foot dim">api.weather.gov · SWPC · {{ health }}</div>
+{% endcall %}
+
+{% call card('Phone notifications') %}
+<div id="push-card" data-push="{{ 'on' if push else 'off' }}">
+<p id="push-status" class="dim">{{ 'checking this device…' if push else "This server can't send notifications: install termwx[web]." }}</p>
+<div class="row">
+  <button type="button" id="push-on" hidden>Turn on alerts for this device</button>
+  <button type="button" id="push-test" class="secondary" hidden>Send a test</button>
+  <button type="button" id="push-off" class="secondary" hidden>Turn off</button>
+</div>
+</div>
+<h3>Also alert for storm warnings within</h3>
+<div class="seg" role="group" aria-label="Nearby warning distance">
+{% for mi in nearby_choices %}
+  <button type="button" data-action="alerts/nearby" data-miles="{{ mi }}" aria-pressed="{{ 'true' if nearby_mi == mi else 'false' }}">{{ 'off' if mi == 0 else mi ~ ' mi' }}</button>
+{% endfor %}
+</div>
+<p class="dim small">Tornado, severe thunderstorm, flash flood and other short-fused warnings come as polygons around the storm. Your location only gets the ones it's inside; this adds the ones that pass close by or name your county.</p>
+<p class="dim small">termwx is a second source, not your only one: keep Wireless Emergency Alerts on.</p>
 {% endcall %}
 
 {% call card('Forecast discussion' ~ (' · ' ~ disc.office if disc else '')) %}

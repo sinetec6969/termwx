@@ -16,7 +16,7 @@ DEN = Location("Denver", 39.74, -104.98, "Colorado", country_code="US")
 
 
 def make_hub(tmp_path, http=None, **kw) -> Hub:
-    cfg = Config(path=tmp_path / "config.toml", location=CLT, desktop_notify=False, bell=False, animate=False)
+    cfg = Config(path=tmp_path / "config.toml", location=CLT, nearby_mi=0, desktop_notify=False, bell=False, animate=False)
     kw.setdefault("sat_cache", tmp_path / "sats.json")
     return Hub(cfg, http=http or FakeHttp(), **kw)
 

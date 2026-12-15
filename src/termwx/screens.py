@@ -141,6 +141,11 @@ def alert_detail(a: Alert) -> Group:
     meta.add_column()
     if a.headline:
         meta.add_row("Headline", Text(a.headline, style="bold"))
+    if R.where_text(a):
+        meta.add_row("Where", Text(R.where_text(a), style=f"bold {R.ACCENT}"))
+    tags = " · ".join(t.title() for t in (a.detection, a.damage) if t)
+    if tags:
+        meta.add_row("Threat", Text(tags, style=f"bold {color}"))
     meta.add_row("When", R.when_text(a) or "--")
     meta.add_row("Urgency", f"{a.urgency or '--'} · certainty {a.certainty or '--'}")
     if a.sender:

@@ -1,4 +1,4 @@
-"""Regenerate the radar basemap: src/termwx/data/map_{states,counties,places}.json.gz.
+"""Regenerate the radar basemap: src/termwx/data/map_{states,counties,county_fips,places}.json.gz.
 
 IEM serves radar tiles but no boundary layers, so termwx ships simplified
 outlines from Natural Earth (public domain). Run occasionally (borders rarely move):
@@ -11,6 +11,8 @@ Layout (all coordinates are integers in thousandths of a degree):
     states:   [{"id": "NC", "rings": [[minx, miny, maxx, maxy, x0, y0, x1, y1, …], …]}, …]
               US states carry their postal code; Canadian and Mexican provinces an empty id.
     counties: [[minx, miny, maxx, maxy, x0, y0, …], …]
+    county_fips: [37119, …], the county FIPS code of each ring in counties, in the same order
+                 (watches are issued by county; see radar.county_rings)
     places:   [[name, lat, lon, pop_max], …], most populous first
 """
 
@@ -118,12 +120,15 @@ def main() -> None:
             states.append({"id": (p.get("postal") or "") if p["adm0_a3"] == "USA" else "", "rings": rings})
     write("map_states.json.gz", states)
 
-    counties = []
+    counties, fips = [], []
     for f in fetch("ne_10m_admin_2_counties")["features"]:
         if f["properties"].get("ADM0_A3") != "USA":
             continue
-        counties += [r for r in (encode(r, COUNTY_TOL) for r in rings_of(f["geometry"])) if r]
+        rings = [r for r in (encode(r, COUNTY_TOL) for r in rings_of(f["geometry"])) if r]
+        counties += rings
+        fips += [int(f["properties"]["CODE_LOCAL"])] * len(rings)
     write("map_counties.json.gz", counties)
+    write("map_county_fips.json.gz", fips)
 
     places = []
     for f in fetch("ne_10m_populated_places_simple")["features"]:

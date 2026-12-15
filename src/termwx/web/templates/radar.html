@@ -1,16 +1,65 @@
 <section class="card radar" id="radar" data-live="radar">
-  <div class="radar-head">
-    <span id="radar-time" class="dim">loading…</span>
-    <span class="radar-ctl">
-      <button type="button" data-radar="play" aria-label="Play or pause">⏯</button>
-      <button type="button" data-radar="zoom" data-step="-1" aria-label="Zoom out">−</button>
-      <button type="button" data-radar="zoom" data-step="1" aria-label="Zoom in">+</button>
-      <button type="button" data-radar="home" aria-label="Recenter">⌂</button>
-    </span>
+  <div id="rg" class="rg">
+    <div class="rg-bar">
+      <button type="button" id="rg-site-btn" class="rg-pill" aria-label="Radar site">…</button>
+      <select id="rg-product" aria-label="Product"></select>
+      <select id="rg-tilt" aria-label="Tilt"></select>
+      <button type="button" id="rg-layers-btn" class="rg-pill" aria-label="Layers">☰</button>
+    </div>
+    <div class="rg-wrap">
+      <div id="rg-map" class="rg-map"></div>
+      <div id="rg-msg" class="rg-msg" hidden></div>
+      <div id="rg-readout" class="rg-readout" hidden></div>
+      <div class="rg-zoom">
+        <button type="button" data-rg="zoom" data-step="1" aria-label="Zoom in">+</button>
+        <button type="button" data-rg="zoom" data-step="-1" aria-label="Zoom out">−</button>
+        <button type="button" data-rg="home" aria-label="Back to home">⌂</button>
+      </div>
+    </div>
+    <div class="rg-loop">
+      <button type="button" data-rg="play" aria-label="Play or pause">⏯</button>
+      <input type="range" id="rg-scrub" min="0" max="0" value="0" aria-label="Frame">
+      <span id="rg-time" class="rg-time dim">loading…</span>
+    </div>
+    <div id="rg-legend" class="legend"></div>
+    <p id="rg-credit" class="dim small"></p>
+
+    <div id="rg-sites" class="rg-sheet" hidden>
+      <div class="rg-sheet-head"><b>Radar site</b><button type="button" data-rg="close" class="secondary">Done</button></div>
+      <div id="rg-site-list" class="rg-list"></div>
+    </div>
+    <div id="rg-layers" class="rg-sheet" hidden>
+      <div class="rg-sheet-head"><b>Layers</b><button type="button" data-rg="close" class="secondary">Done</button></div>
+      <label class="rg-check"><input type="checkbox" id="rg-l-streets"> Street map <span class="dim small">(OpenFreeMap tiles)</span></label>
+      <label class="rg-check"><input type="checkbox" id="rg-l-counties"> County lines</label>
+      <label class="rg-check"><input type="checkbox" id="rg-l-markers" checked> Storm tracks, hail, mesocyclones, TVS</label>
+      <div id="rg-overlay-checks"></div>
+      <label class="rg-check"><input type="checkbox" id="rg-l-mosaic" checked> National mosaic beyond the site's range</label>
+      <label class="rg-check"><input type="checkbox" id="rg-l-sites" checked> Radar sites</label>
+      <div class="rg-sheet-head rg-sub"><b>Placefiles</b><span class="dim small">GRLevelX format</span></div>
+      <div id="rg-pf-list"></div>
+      <form id="rg-pf-add" class="rg-pf-add">
+        <input id="rg-pf-url" type="url" inputmode="url" autocomplete="off" placeholder="https://…/placefile.txt" aria-label="Placefile URL">
+        <button type="submit">Add</button>
+      </form>
+    </div>
   </div>
-  <div class="radar-map" id="radar-map"><img id="radar-img" alt="Radar loop" draggable="false"><div id="radar-msg" class="dim"></div></div>
-  <input type="range" id="radar-scrub" min="0" max="0" value="0" aria-label="Frame">
-  <div id="radar-legend" class="legend"></div>
-  <p class="dim small">NEXRAD base reflectivity composite · Iowa Environmental Mesonet · drag to pan, pinch or ± to zoom</p>
-  <div class="row"><button type="button" class="secondary" data-action="radar/counties">Toggle county lines</button></div>
+
+  {# Fallback for browsers without WebGL2: server-drawn frames, as before. #}
+  <div id="radar-png" hidden>
+    <div class="radar-head">
+      <span id="radar-time" class="dim">loading…</span>
+      <span class="radar-ctl">
+        <button type="button" data-radar="play" aria-label="Play or pause">⏯</button>
+        <button type="button" data-radar="zoom" data-step="-1" aria-label="Zoom out">−</button>
+        <button type="button" data-radar="zoom" data-step="1" aria-label="Zoom in">+</button>
+        <button type="button" data-radar="home" aria-label="Recenter">⌂</button>
+      </span>
+    </div>
+    <div class="radar-map" id="radar-map"><img id="radar-img" alt="Radar loop" draggable="false"><div id="radar-msg" class="dim"></div></div>
+    <input type="range" id="radar-scrub" min="0" max="0" value="0" aria-label="Frame">
+    <div id="radar-legend" class="legend"></div>
+    <p class="dim small">NEXRAD base reflectivity composite · Iowa Environmental Mesonet · drag to pan, pinch or ± to zoom</p>
+    <div class="row"><button type="button" class="secondary" data-action="radar/counties">Toggle county lines</button></div>
+  </div>
 </section>

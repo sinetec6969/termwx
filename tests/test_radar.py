@@ -216,10 +216,12 @@ def test_parse_alerts_keeps_polygons():
     assert next(a for a in alerts if a.event == "Flood Watch").polygons == []
 
 
-async def test_fetch_area_warnings_only_polygons():
+async def test_fetch_area_warnings_polygons_and_watches():
     http = FakeHttp()
     warnings, _ = await nws.fetch_area_warnings(http, ["SC", "NC"])
-    assert [w.event for w in warnings] == ["Severe Thunderstorm Warning"]
+    assert sorted(w.event for w in warnings) == ["Severe Thunderstorm Warning", "Tornado Watch"]  # no Flood Watch
+    watch = next(w for w in warnings if w.event == "Tornado Watch")
+    assert watch.polygons == [] and watch.counties == [37025, 37071, 37119, 37179, 45091]
     assert http.calls[-1][1]["area"] == "NC,SC"
     assert await nws.fetch_area_warnings(http, []) == ([], False)
 
@@ -269,10 +271,14 @@ async def wait_for_frames(pilot, scr, n=R.FRAMES):
     raise AssertionError(f"only {len(scr.frames)} frames")
 
 
+NO_SITE = {"amazonaws.com": FetchError("down"), "tgftp.nws.noaa.gov": FetchError("down")}
+
+
 async def test_radar_screen_opens_zooms_and_closes(tmp_path):
+    """With the single-site feeds down, the page falls back to the IEM mosaic loop."""
     from test_app import make_app, settle, shown
 
-    app = make_app(tmp_path)
+    app = make_app(tmp_path, http=FakeHttp(dict(NO_SITE)))
     async with app.run_test(size=(120, 40)) as pilot:
         await settle(pilot, app)
         await pilot.press("m")
@@ -280,9 +286,17 @@ async def test_radar_screen_opens_zooms_and_closes(tmp_path):
         assert isinstance(scr, RadarScreen) and not scr.graphics
         await wait_for_frames(pilot, scr)
         await app.workers.wait_for_complete()
-        assert [w.event for w in scr.warnings] == ["Severe Thunderstorm Warning"]
+        assert sorted(w.event for w in scr.warnings) == ["Severe Thunderstorm Warning", "Tornado Watch"]
         assert "frame 12/12" in shown(scr.query_one("#radar-header"))
-        assert "Severe Thunderstorm" in shown(scr.query_one("#radar-foot"))
+        foot = shown(scr.query_one("#radar-foot"))
+        assert "Severe Thunderstorm" in foot and "▨ Tornado Watch" in foot and "SPC slight" in foot
+        await pilot.press("o", "down", "down", "enter")  # layers: warnings, watches, [outlook] off
+        await app.workers.wait_for_complete()
+        assert "outlook" not in app.config.radar.layers and "SPC" not in shown(scr.query_one("#radar-foot"))
+        await pilot.press("o", "enter")  # warnings off
+        await app.workers.wait_for_complete()
+        assert "Severe Thunderstorm" not in shown(scr.query_one("#radar-foot"))
+        app.config.radar.layers = list(app.config.radar.layers) + ["warnings", "outlook"]
         tiles = len(app.radar_tiles)
         assert tiles > 0
         await pilot.press("comma")
@@ -300,6 +314,101 @@ async def test_radar_screen_opens_zooms_and_closes(tmp_path):
         await wait_for_frames(pilot, app.screen)
 
 
+async def test_radar_screen_single_site(tmp_path):
+    """KGSP's newest scan (tgftp, since the archive fixture is old), product/tilt/site pickers and the cursor."""
+    from test_app import make_app, settle, shown
+    from termwx.screens_radar import ChoiceScreen
+
+    app = make_app(tmp_path)
+    async with app.run_test(size=(120, 40)) as pilot:
+        await settle(pilot, app)
+        await pilot.press("m")
+        scr = app.screen
+        await wait_for_frames(pilot, scr, 1)
+        await app.workers.wait_for_complete()
+        assert scr.site.id == "KGSP" and list(scr.scans.values())[0].code == 153
+        head = shown(scr.query_one("#radar-header"))
+        assert "KGSP Reflectivity 0.5°" in head
+        assert "NEXRAD Level 3 (KGSP)" in shown(scr.query_one("#radar-foot"))
+        assert len(app.radar_tiles) == 0  # 150 mi around Charlotte is all within KGSP's range: no mosaic needed
+        assert scr.layer(scr.frames[-1]).getextrema()[3][1] == 255
+        markers = scr.markers[scr.frames[-1]]  # the radar's own storm algorithms, for the same volume
+        assert len(markers.cells) == 60 and markers.tvs and markers.mesos
+        assert "cells" in shown(scr.query_one("#radar-foot")) and "TVS" in shown(scr.query_one("#radar-foot"))
+        await pilot.press("t")
+        assert app.config.radar.markers is False and "cells" not in shown(scr.query_one("#radar-foot"))
+        await pilot.press("t")
+        assert app.config.radar.markers is True and "cells" in shown(scr.query_one("#radar-foot"))
+
+        await pilot.press("minus", "minus")  # 600 mi across reaches past KGSP: the mosaic fills in behind
+        await wait_for_frames(pilot, scr, 1)
+        await app.workers.wait_for_complete()
+        assert scr._span == 600 and len(app.radar_tiles) > 0 and list(scr.mosaic)
+        assert len(scr.frames) == 1  # still the site's loop
+        await pilot.press("plus", "plus")
+
+        await pilot.press("i")
+        assert scr.cursor == (pytest.approx(CLT[0]), pytest.approx(CLT[1]))
+        foot = shown(scr.query_one("#radar-foot"))
+        assert "✛" in foot and "dBZ" in foot and "of KGSP" in foot
+        await pilot.press("right")
+        assert scr.cursor[1] > CLT[1] and scr.view.lon == pytest.approx(CLT[1])  # moved the cursor, not the map
+        await pilot.press("escape")
+        assert scr.cursor is None and isinstance(app.screen, RadarScreen)
+
+        await pilot.press("p")
+        assert isinstance(app.screen, ChoiceScreen)
+        await pilot.press("down", "enter")
+        await pilot.pause()
+        await wait_for_frames(pilot, scr, 1)
+        await app.workers.wait_for_complete()
+        assert scr.product.key == "vel" and app.config.radar.product == "vel"
+        assert "KGSP Velocity" in shown(scr.query_one("#radar-header"))
+        assert "kt" in shown(scr.query_one("#radar-foot"))
+        await pilot.press("right_square_bracket")
+        assert scr.tilt == 1 and app.config.radar.tilt == 1
+        await pilot.press("right_square_bracket")
+        assert scr.tilt == 1  # velocity has two tilts here
+        await pilot.press("left_square_bracket")
+
+        await pilot.press("p", "down", "enter")  # velocity → storm relative velocity
+        await pilot.pause()
+        await wait_for_frames(pilot, scr, 1)
+        await app.workers.wait_for_complete()
+        assert scr.product.key == "srm" and "KGSP Storm Relative Velocity" in shown(scr.query_one("#radar-header"))
+        assert next(iter(scr.scans.values())).motion is not None
+        await pilot.press("p", "down", "enter")  # → correlation coefficient
+        await pilot.pause()
+        await wait_for_frames(pilot, scr, 1)
+        await app.workers.wait_for_complete()
+        assert scr.product.key == "cc" and "KGSP Correlation Coefficient 0.5°" in shown(scr.query_one("#radar-header"))
+        assert "0.95" in shown(scr.query_one("#radar-foot"))
+        await pilot.press("i")
+        assert "  0.99  81 mi E of KGSP" in shown(scr.query_one("#radar-foot"))  # CC over Charlotte, 2 decimals, no unit
+        await pilot.press("escape")
+
+        await pilot.press("s")
+        assert isinstance(app.screen, ChoiceScreen)
+        await pilot.press("down", "enter")  # auto, TCLT (Charlotte's airport TDWR), KGSP, KCAE
+        await pilot.pause()
+        await wait_for_frames(pilot, scr, 1)
+        await app.workers.wait_for_complete()
+        assert scr.site.id == "TCLT" and app.config.radar.site == "TCLT"
+        # no dual-pol at a TDWR: its reflectivity instead, with CC kept for the next WSR-88D
+        assert scr.product.key == "ref" and app.config.radar.product == "cc"
+        assert next(iter(scr.scans.values())).code == 180
+        assert "TCLT Reflectivity 0.2°" in shown(scr.query_one("#radar-header"))
+        assert "TDWR Level 3 (TCLT)" in shown(scr.query_one("#radar-foot"))
+        await pilot.press("p")
+        assert [o.id for o in app.screen.query_one("OptionList")._options][:2] == ["ref", "lref"]
+        await pilot.press("escape")
+        await pilot.press("s", "down", "down", "enter")  # from TCLT (highlighted) past KGSP to KCAE
+        await pilot.pause()
+        assert scr.site.id == "KCAE" and app.config.radar.site == "KCAE" and scr.product.key == "cc"
+        await pilot.press("escape")
+        assert not isinstance(app.screen, RadarScreen)
+
+
 async def test_radar_screen_outside_coverage(tmp_path):
     from test_app import make_app, settle, shown
     from termwx.models import Location
@@ -307,7 +416,7 @@ async def test_radar_screen_outside_coverage(tmp_path):
     app = make_app(tmp_path)
     async with app.run_test(size=(120, 40)) as pilot:
         await settle(pilot, app)
-        app.location = Location("Anchorage", 61.2, -149.9, "Alaska", "United States", "US", "America/Anchorage")
+        app.location = Location("London", 51.5, -0.12, "England", "United Kingdom", "GB", "Europe/London")
         await pilot.press("m")
         await pilot.pause(0.2)
         scr = app.screen
@@ -318,7 +427,7 @@ async def test_radar_screen_outside_coverage(tmp_path):
 async def test_radar_screen_offline(tmp_path):
     from test_app import make_app, settle, shown
 
-    app = make_app(tmp_path, http=FakeHttp({"n0q_0.json": FetchError("network down")}))
+    app = make_app(tmp_path, http=FakeHttp({"n0q_0.json": FetchError("network down"), **NO_SITE}))
     async with app.run_test(size=(120, 40)) as pilot:
         await settle(pilot, app)
         await pilot.press("m")
@@ -332,10 +441,13 @@ def test_config_round_trip(tmp_path):
 
     cfg = Config(path=tmp_path / "c.toml")
     cfg.radar.span_mi, cfg.radar.counties, cfg.radar.graphics = 75.0, False, "off"
+    cfg.radar.site, cfg.radar.product, cfg.radar.tilt = "KCAE", "vel", 1
     cfg.save()
     back = Config.load(tmp_path / "c.toml").radar
     assert (back.span_mi, back.counties, back.graphics) == (75.0, False, "off")
-    (tmp_path / "bad.toml").write_text('[radar]\ngraphics = "nope"\nspan_mi = -5\n')
+    assert (back.site, back.product, back.tilt) == ("KCAE", "vel", 1)
+    (tmp_path / "bad.toml").write_text('[radar]\ngraphics = "nope"\nspan_mi = -5\nsite = "../x"\ntilt = 9\nproduct = 3\n')
     bad = Config.load(tmp_path / "bad.toml").radar
     assert bad.graphics == "auto" and bad.span_mi == 10.0
+    assert (bad.site, bad.tilt, bad.product) == ("auto", 3, "ref")
 

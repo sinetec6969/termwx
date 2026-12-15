@@ -88,7 +88,7 @@ termwx web                      # the same thing as a phone-friendly web page (s
 | `d` | NWS Area Forecast Discussion, aviation section first |
 | `g` | drone go/no-go: Part 107 weather checks and preflight checklist |
 | `o` | satellites: FM repeater + APRS satellites, live az/el, Doppler, passes, sky plot |
-| `m` | radar: the last hour of NEXRAD, looped, over counties, towns, warning polygons and TFRs |
+| `m` | radar: the last hour from the nearest NEXRAD site or any TDWR (reflectivity, velocity, storm-relative velocity, CC, ZDR, KDP, any tilt), looped, with storm markers, warnings, watches, the SPC outlook and mesoscale discussions, storm reports and TFRs |
 | `s` / `f` | save current location as favorite / cycle favorites |
 | `r` | refresh now |
 | `p` | pause animation |
@@ -105,8 +105,12 @@ on the satellite screen: `U` update TLEs right now, `i` change the TLE reload in
 pass elevation, `[` / `]` step through passes, `esc` back.
 
 on the radar screen: `space` play/pause the loop, `,` / `.` step a frame, `+` / `-` zoom
-(600 / 300 / 150 / 75 / 40 mi across), arrows or `hjkl` pan, `c` back to home, `b` counties
-on/off, `r` refresh, `esc` back.
+(600 / 300 / 150 / 75 / 40 mi across), arrows or `hjkl` pan, `p` product (reflectivity,
+velocity, storm-relative velocity, CC, ZDR, KDP), `[` / `]` tilt down/up, `s` radar site, `i` inspect (a cursor you move with the
+arrows that reads out the value under it), `t` storm markers on/off, `o` map layers
+(warnings, watches, SPC outlook, mesoscale discussions, storm reports, TFRs, and placefiles:
+add, switch or remove them), `c` back to home,
+`b` counties on/off, `r` refresh, `esc` back.
 
 ## What's on screen
 
@@ -125,9 +129,21 @@ everything. ok fine, specifically:
   the only one here who's slept.
 - **Next hours** — temperature graph on a cold→hot ramp, precip-chance bars, condition glyphs.
 - **3-Day Forecast** — wttr.in-style icon cards with highs/lows, precip chance and amount, wind, UV.
-- **NWS Alerts** — active watches/warnings/advisories for your exact point. new alerts
-  ring the terminal bell, pop a toast, and send a desktop notification (`notify-send`).
-  Extreme/Severe alerts pulse the banner. like my eyelid. right now.
+- **NWS Alerts** — active watches/warnings/advisories for your exact point, **plus storm
+  warnings near you** (see below). new alerts ring the terminal bell, pop a toast, and send a
+  desktop notification (`notify-send`). Extreme/Severe alerts pulse the banner. like my eyelid.
+  right now. the panel says when the NWS last answered, and if it hasn't for 10 minutes it
+  says, in red, that alerts may be missing.
+
+  **warnings near you.** tornado, severe thunderstorm, flash flood (and extreme wind, snow
+  squall, dust storm) warnings are polygons around the storm, not whole counties, and the NWS
+  only hands a point the ones it's inside. so on 2026-12-10 two tornado warnings covered the
+  south of Mecklenburg County and termwx, sitting on uptown Charlotte 11 miles away, showed
+  nothing. now it also asks for every alert in the states around you and keeps the storm
+  warnings within `nearby_mi` (25 by default) or naming your county, shown as "11 mi S of
+  you, in your county". each warning is announced once; its routine updates aren't, but
+  anything that raises the stakes is: a tornado now *observed*, a *considerable* or
+  *catastrophic* damage threat, or the warning reaching your point.
 - **Space Weather** — NOAA G/S/R scales, planetary Kp (observed + 3-day forecast), real-time
   solar wind speed/density, IMF Bt/Bz, GOES X-ray flare class, F10.7, OVATION aurora probability
   overhead and on your horizon, 3-day storm/blackout probabilities, latest SWPC bulletin.
@@ -321,13 +337,93 @@ are still the horizon crossings; passes that peak lower than your minimum just g
 
 ## Radar
 
-`m` opens radar. it's the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/)
-NEXRAD base reflectivity mosaic for the lower 48, one frame every 5 minutes, the last hour
-looped, centered on you (the ✚). under it: state and county lines and the bigger towns from
+`m` opens radar: one NEXRAD site's own data, the way the radar nerds look at it. by default
+the site nearest you (`s` picks another, nearest first), the last hour of scans looped,
+centered on you (the ✚). it's the NWS Level 3 products from the public
+[AWS archive](https://registry.opendata.aws/noaa-nexrad/), so: super-res reflectivity (0.25 km
+gates, half-degree beams, the hook echoes are actually hook-shaped) and velocity, red away from
+the radar, green toward it, purple where it's range folded. `p` also has:
+
+- **storm-relative velocity**: velocity with the storm's own motion taken out, so a
+  couplet stands out instead of hiding in a storm that's racing along at 40 kt. termwx makes it
+  from the super-res velocity (any tilt) and the storm motion the radar itself reports (in its
+  product 56), rather than using product 56's own coarse 4-bit, 1 km picture.
+- **correlation coefficient (CC)**: how alike the echoes in a beam are. rain and snow are near
+  1; bugs, birds and ground clutter are low. a low-CC blob in the middle of a hook,
+  where reflectivity is high, is the tornado debris signature.
+- **differential reflectivity (ZDR)**, dB: wide flat raindrops read high, hail and tumbling
+  stuff near 0. a column of high ZDR above the freezing level is a strong updraft.
+- **specific differential phase (KDP)**, °/km: heavy rain, the flash-flood one.
+
+**TDWRs too.** the FAA's 45-odd Terminal Doppler Weather Radars sit next to big airports
+(TCLT at Charlotte, TORD at O'Hare…) and they're in the `s` list, marked TDWR. they see about 55 mi out,
+in 150 m gates, scanning the lowest tilt every minute when there's weather, so for a storm
+near one it's the sharpest view going. reflectivity, velocity and storm-relative velocity work
+the same (three tilts; storm-relative borrows the nearest NEXRAD's storm motion, since a TDWR
+doesn't report one), plus **long-range reflectivity**, out to 260 mi. no dual-pol: pick CC at a
+TDWR and you get reflectivity, and CC comes back when you go back to a NEXRAD site. "nearest to
+you" always means the nearest NEXRAD. TDWR loops keep a frame every 3 minutes or so.
+
+`[` / `]` step up through the tilts (four for reflectivity and dual-pol, two for velocity, three at a TDWR).
+`i` drops a cursor you move with the arrows; it tells you the value under it (dBZ, knots, CC…)
+and how far it is from the radar. zoom out past the site's range (about 285 mi for reflectivity) and the
+[Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) national mosaic fills in the
+rest. under it all: state and county lines and the bigger towns from
 [Natural Earth](https://www.naturalearthdata.com/), shipped inside termwx, so the map itself
 needs no network. over it: storm-based NWS warning polygons for every state in view (tornado
 red, severe thunderstorm yellow, flash flood green, special marine orange, snow squall blue)
 and the TFRs the aviation side already knows about, in magenta.
+
+the severe-weather picture around the storms, each one a layer `o` switches on or off:
+
+- **watches**: tornado (yellow) and severe thunderstorm (pink) watches shade their counties
+  under the radar. NWS issues watches by county rather than as a polygon, so termwx matches their
+  county codes to the bundled county outlines.
+- **SPC day 1 outlook**: the categorical risk lines (general thunder, marginal, slight,
+  enhanced, moderate, high) in SPC's own colors, from the
+  [Storm Prediction Center](https://www.spc.noaa.gov/products/outlook/).
+- **mesoscale discussions**: the SPC discussions in effect, outlined in blue, from IEM's copy
+  (it carries the polygons).
+- **storm reports**: the last 3 hours of local storm reports from IEM: **T** tornado, **H**
+  hail, **G** wind gust, **D** wind damage, **F** flash flood, **C** funnel cloud, **W** waterspout.
+
+`i` reads them out too: "Tornado Watch · SPC high risk · MD 255: tornado watch 50 · hail
+1.75 in, Madden, MS at 1810Z".
+
+**placefiles.** termwx reads [GRLevelX placefiles](http://www.grlevelx.com/manuals/gis/files_places.htm),
+the plain-text overlays GR2Analyst and Supercell Wx load: spotter positions, warning
+time-motion tracks, storm attributes, surface obs and the like. press `o` and pick "+ add a
+placefile URL…" (or use the layers sheet on the phone); each one refreshes on its own `Refresh:`
+interval and can be switched off or removed from the same menu. termwx draws their lines,
+polygons and triangles (colors and transparency included), icons cut from their icon sheets
+(rotated, on their hotspot) and text, and hides whatever's past its `Threshold:` (compared with
+the distance from the middle of the view to its edge, in nautical miles), so busy layers thin out as you
+zoom out. `i` (or a tap) reads out an item's hover text. without kitty/sixel graphics, icons are
+a dot in the icon's color and text is left off. lines drawn inside an `Object:` aren't supported
+yet. some free ones from the Iowa Environmental Mesonet:
+
+- `https://mesonet.agron.iastate.edu/request/grx/time_mot_loc.txt`: where NWS expects each
+  tornado and severe thunderstorm warning's storm to be, minute by minute
+- `https://mesonet.agron.iastate.edu/request/grx/l3attr.txt`: NEXRAD storm attributes for every site
+- more on [IEM's placefile page](https://mesonet.agron.iastate.edu/request/grx/)
+
+on top of the radar data go the radar's own storm algorithms, frame by frame, the way
+GR2Analyst and Supercell Wx show them (`t` hides them):
+
+- **storm cells** (white dots, with their IDs zoomed in): where each cell has been (white
+  line) and where the radar expects it in 15, 30, 45 and 60 minutes (light blue, with a tick
+  per step).
+- **mesocyclones** (yellow rings, drawn to their real size): thick for strength rank 5 and
+  up, thin and dim for weaker circulations.
+- **hail** (triangles above the cell): green when hail is likely, red when severe hail
+  (1 in+) is, magenta for 2 in and up.
+- **tornado vortex signatures** (red ▼; hollow for an elevated TVS).
+
+`i` on a marker adds what the radar says about it: "cell Q4 from 256° at 27 kt", "hail 30%
+severe, up to 1.00 in", "meso rank 8". NOAA stopped archiving the hail and TVS products in
+2021, so those two are the newest volume's only (from NWS tgftp); tracks and mesocyclones
+come with every frame of the loop. the radar publishes them a minute or two after each
+scan, so the newest frame shows the previous volume's until they land.
 
 - **Pictures or blocks.** in a terminal that speaks the kitty graphics protocol or sixel (kitty,
   WezTerm, foot, Konsole, recent xterm with `-ti vt340`), the radar is a real image, via
@@ -336,12 +432,17 @@ and the TFRs the aviation side already knows about, in magenta.
   actual text. half-blocks are coarse (a cell is a mile or two at 150 mi across), but rain is
   rain. set `graphics = "off"` under `[radar]` to always get the blocks.
 - **Weak echoes are hidden.** anything under 10 dBZ (clear-air return, ground clutter, the
-  occasional cloud of bugs) is dropped, using IEM's exact color table to read each pixel back
-  as reflectivity. very light snow can sit under that line. sorry, flurries.
-- **Polite about it.** frames are fetched only while the page is open. each one has a
-  timestamped address that never changes, so decoded tiles stay in memory and every 5-minute
-  refresh only downloads the new frame. reopening the page is instant. zoom and pan fetch
-  whatever tiles the new view needs, at the resolution it actually needs.
+  occasional cloud of bugs) is dropped, in the site data and in the mosaic, where IEM's exact
+  color table reads each pixel back as reflectivity. very light snow can sit under that line.
+  sorry, flurries.
+- **Polite about it.** scans are fetched only while the page is open. each one has a
+  timestamped name that never changes, so decoded scans and tiles stay in memory and every
+  refresh only downloads the new one (about 300 KB a scan). reopening the page is instant. if
+  the archive can't be listed, the newest scan comes straight from the NWS instead (standard
+  resolution: tgftp only carries super-res for a handful of sites).
+- **Far from the radar it's looking high.** at 0.5° the beam is about 10,000 ft up 100 mi out
+  and climbs from there, so distant light rain can be missing from the site's picture that the
+  mosaic (which also uses closer radars) shows just past the site's range.
 - **Counties fade out** past 150 mi across (300 mi as an image), where they just turn into
   graph paper.
 
@@ -382,7 +483,27 @@ already serve or Funnel there. `sudo` is needed unless you've run `sudo tailscal
 - **Same panels, phone-sized.** dense panels (METAR, TAF, winds aloft, PIREPs, drone check
   details, satellite passes and polar plots) come from the same renderers as the terminal,
   drawn at your screen's width in monospace. the rest is touch-friendly cards and charts.
-  radar frames are drawn on the server and cached: drag to pan, pinch or ± to zoom.
+- **A real radar map.** the radar page is an interactive map (MapLibre GL, bundled, no CDN):
+  your nearest NEXRAD site's Level 3 scans are drawn gate by gate on the phone's GPU, so
+  panning, pinching and looping cost nothing after the first download (about 90 KB a scan).
+  pick the product, tilt and site from the bar; tap anywhere to read the value under your
+  finger; the layers button toggles streets (OpenFreeMap tiles, fetched by the phone),
+  counties, the radar's storm markers, warnings, watches, the SPC outlook and mesoscale
+  discussions, storm reports, TFRs, the IEM mosaic beyond the site's range, and site markers.
+  tap a site marker to switch to it. the same sheet adds, switches and removes placefiles. product,
+  tilt, site, basemap, the overlay layers and the placefiles are shared settings, the same ones
+  the terminal radar uses. phones without WebGL2 get the old server-drawn frames.
+- **Phone notifications.** on the Alerts page, **Turn on alerts for this device**: warnings
+  then reach your phone with termwx closed, as ordinary notifications, the same ones the
+  terminal announces (warnings near you included). tornado warnings stay on screen until you
+  dismiss them. it's standard Web Push: no account, no app store, no third party that can
+  read them (the push service of your phone's browser, Apple's or Google's, only carries
+  encrypted bytes). on an **iPhone or iPad** it only works from the home-screen app (iOS 16.4+):
+  Add to Home Screen first, open termwx from there, then turn alerts on. if the NWS stops
+  answering for 15 minutes, you get a notification saying so, and another when it's back.
+  the server keeps its signing key and the subscriptions next to `config.toml`
+  (`push_vapid.pem`, `push.json`, readable only by you). **use it as a second source**: keep
+  Wireless Emergency Alerts on, and a NOAA weather radio if you have one.
 - **Local by default.** it listens on 127.0.0.1:8787, and only `tailscale serve` exposes it.
   don't put it behind `tailscale funnel`, which would make it public.
   there's no login: anyone on your tailnet who can reach it can change your settings.
@@ -409,7 +530,7 @@ termwx web [--host 127.0.0.1] [--port 8787] [--config PATH] [-l "City, ST"] [--d
 | Satellite TLEs (CelesTrak) | at startup if 2 h old or more, then every 3 h (configurable, 2–168 h); `U` forces |
 | Satellite transmitter list (SatNOGS) | daily, or on a forced update |
 | Satellite passes | every 5 min, and when the location or minimum elevation changes |
-| Radar frames (only while `m` is open) | 5 min (only the new frame; older ones stay in memory) |
+| Radar scans (only while `m` is open) | 4 min (only the new scan; older ones stay in memory) |
 | Radar warning polygons (only while `m` is open) | 2 min |
 
 every product is fetched and cached on its own in `~/.cache/termwx`: a PIREP outage never
@@ -433,6 +554,7 @@ HTTP 429. more polite than me at a 6am gas station, honestly.
 ```toml
 units = "imperial"      # or "metric"
 desktop_notify = true   # notify-send for new alerts
+nearby_mi = 25          # also alert for storm warnings this close or in your county (0: only over you)
 bell = true             # terminal bell for new alerts
 animate = true
 visitor = true         # sky visitor with quotes, facts, jokes and headlines
@@ -464,6 +586,15 @@ track = ["ISS", "SO-50"]    # only these (names, OSCAR or NORAD numbers); leave 
 graphics = "auto"           # "auto": kitty/sixel images when the terminal can; "off": half-blocks
 span_mi = 150               # view width, remembered when you zoom
 counties = true             # b toggles
+markers = true              # storm tracks, hail, mesocyclones, TVS (t toggles)
+layers = ["warnings", "watches", "outlook", "mds", "reports", "tfrs"]  # overlays shown (o toggles)
+site = "auto"               # a NEXRAD site like "KGSP", a TDWR like "TCLT", or "auto" for the nearest NEXRAD (s picks)
+product = "ref"             # ref, vel, srm (storm relative), cc, zdr, kdp, or lref (TDWR long range) (p picks)
+tilt = 0                    # 0 = lowest elevation ([ / ] step)
+
+[[radar.placefiles]]        # one table per GRLevelX placefile (o adds/removes them; up to 16)
+url = "https://mesonet.agron.iastate.edu/request/grx/time_mot_loc.txt"
+enabled = true
 
 [location]
 name = "Charlotte"
@@ -485,6 +616,8 @@ all free, all wonderful, all of them deserve a nap more than i do:
 |---|---|
 | Forecast, air quality, geocoding | [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, non-commercial) |
 | Severe weather alerts, Area Forecast Discussions | [NWS API](https://www.weather.gov/documentation/services-web-api) — US & territories only |
+| Convective outlook | [NOAA Storm Prediction Center](https://www.spc.noaa.gov/) GeoJSON |
+| Mesoscale discussions, local storm reports | [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) |
 | Aviation (METAR, TAF, PIREP, SIGMET, G-AIRMET, AIRMET, CWA, winds aloft, stations, runways) | [Aviation Weather Center Data API](https://aviationweather.gov/data/api/) |
 | Temporary flight restrictions | [FAA TFR feeds](https://tfr.faa.gov/) (GeoServer outlines + XNOTAM detail) |
 | NOTAMs (opt-in, credentials required) | [FAA NOTAM Management Service](https://nms.aim.faa.gov/) |
@@ -492,7 +625,8 @@ all free, all wonderful, all of them deserve a nap more than i do:
 | Ionosonde MUF / foF2 | [GIRO](https://giro.uml.edu/) soundings via [KC2G](https://prop.kc2g.com/) |
 | Satellite TLEs | [CelesTrak](https://celestrak.org/) GP data |
 | Satellite transmitters and names | [SatNOGS DB](https://db.satnogs.org/) (CC BY-SA 4.0) |
-| Radar | [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) NEXRAD N0Q composite tiles |
+| Radar (single site) | NWS NEXRAD and TDWR Level 3 from the [NOAA open data archive on AWS](https://registry.opendata.aws/noaa-nexrad/) (`unidata-nexrad-level3`), NWS tgftp as a fallback; site list from [NCEI](https://www.ncei.noaa.gov/access/homr/) |
+| Radar (mosaic) | [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) NEXRAD N0Q composite tiles |
 | Map outlines and towns | [Natural Earth](https://www.naturalearthdata.com/) (public domain), bundled |
 | IP location | [ipinfo.io](https://ipinfo.io/) (fallback ipapi.co) |
 | Sky visitor signs | ZenQuotes, DummyJSON, Advice Slip, catfact.ninja, Dog API, Useless Facts, Wikipedia On This Day, Open Trivia DB, TheMealDB, NPR & BBC RSS, icanhazdadjoke, JokeAPI, Official Joke API, chucknorris.io, kanye.rest |
@@ -568,9 +702,12 @@ things that are not perfect, listed by someone who is also not perfect:
   as active for their whole validity window and flagged; read the NOTAM text.
 - **US coverage only** for NWS alerts and forecast discussions. METAR/TAF and international
   SIGMETs work elsewhere, but have only been checked for US locations.
-- **Radar covers the lower 48 only.** IEM's CONUS mosaic doesn't reach Alaska, Hawaii or
-  Puerto Rico; the page says so instead of showing an empty map. warning polygons only come
-  from states fully or partly in view, and county-based watches have no polygon to draw.
+- **Radar needs a NEXRAD site within about 285 mi** (Alaska, Hawaii, Puerto Rico and Guam
+  have them; the mosaic behind them is lower 48 only). elsewhere the page says so instead of
+  showing an empty map. warning polygons only come from states fully or partly in view, and
+  county-based watches have no polygon to draw (yet).
+- **Ground range is approximate.** the site data is placed by slant range and a flat-ish
+  earth: within a gate or two of where it belongs at low tilts, a little more at high ones.
 - **Radar graphics detection** happens once, at startup, before the TUI takes over the
   terminal. inside tmux or over some SSH setups it usually lands on half-blocks.
 - **Satellite list is only as good as SatNOGS.** if a transmitter is marked alive there, it
@@ -597,17 +734,26 @@ things that are not perfect, listed by someone who is also not perfect:
 | `orbit.py`, `sat_models.py` | pure SGP4 look angles, Doppler and pass search; satellite dataclasses |
 | `render_sats.py`, `screens_sats.py` | satellite panel, tracker screen and polar plot |
 | `api/radar.py` | IEM radar frame times and tiles, in-memory tile cache |
-| `radar.py` | pure Web Mercator view math, bundled basemap, compositing radar + warnings + TFRs |
+| `api/level3.py` | NEXRAD and TDWR Level 3 scans: AWS archive listing, tgftp fallback, decoded-scan cache, storm markers per frame |
+| `nexrad/` | radar sites, product table and color tables, Level 3 decoder, polar → map resampling, storm-marker decoder (`storms.py`) |
+| `scripts/build_nexrad_sites.py` | regenerates the bundled radar site list from NCEI |
+| `radar.py` | pure Web Mercator view math, bundled basemap, compositing radar + warnings/watches + overlays + TFRs |
+| `overlays.py` | watches/outlook/discussion/storm-report dataclasses, parsers, point lookups, layer names |
+| `placefile.py`, `api/placefiles.py` | GRLevelX placefile parser, thresholds, hover lookup, icon sheets; the shared fetcher (each on its own Refresh) |
+| `api/spc.py`, `api/lsr.py`, `api/overlays.py` | SPC outlook and discussions, IEM storm reports, the shared 2-minute overlay feed |
 | `render_radar.py`, `screens_radar.py` | half-block renderer, header/legend, radar screen |
-| `scripts/build_map_data.py` | regenerates the bundled Natural Earth outlines and towns |
+| `scripts/build_map_data.py` | regenerates the bundled Natural Earth outlines (counties with their FIPS codes, for watches) and towns |
 | `render.py`, `render_aviation.py` | Rich renderers shared by the TUI and `--once` |
 | `screens.py`, `screens_aviation.py` | general screens / aviation, discussion and prompt screens |
 | `app.py`, `once.py` | the Textual app and the non-interactive snapshot |
 | `setup_wizard.py`, `install.sh` | `termwx setup` questions; the Linux/macOS installer |
-| `schedule.py`, `alerts.py` | refresh intervals and alert merging, shared by the TUI and the hub |
+| `schedule.py`, `alerts.py` | refresh intervals, alert merging, what's worth announcing and whether the alert feed is healthy, shared by the TUI and the hub |
+| `nearby.py` | storm warnings near you: distance and direction to a warning polygon, your county |
+| `web/push.py` | Web Push: encryption (RFC 8291), VAPID (RFC 8292), subscriptions |
 | `hub.py` | headless termwx: the TUI's loaders, refresh cycle and controls without Textual |
 | `web/server.py`, `web/views.py` | `termwx web`: Starlette routes, SSE, page context from the hub |
-| `web/richhtml.py`, `web/radar.py` | Rich renderers → HTML; radar frames as cached PNGs |
+| `web/richhtml.py`, `web/radar.py` | Rich renderers → HTML; radar scans, mosaic tiles and overlays for the map (PNG frames as a fallback) |
+| `web/static/radar.js`, `web/static/vendor/` | The radar map: MapLibre GL (BSD-3, vendored) plus a WebGL layer that draws a scan |
 | `web/templates/`, `web/static/` | Jinja pages, the phone CSS/JS, PWA manifest and service worker |
 
 ### Possible next steps

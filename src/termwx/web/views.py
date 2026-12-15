@@ -10,6 +10,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
+from .. import alerts as AL
 from .. import aviation as A
 from .. import drone as D
 from .. import moon, orbit, wmo
@@ -71,9 +72,10 @@ def topbar(hub: Hub) -> dict:
         "temp_color": U.temp_color(w.current.temp, w.units) if w else "",
         "glyph": wmo.glyph(w.current.code, w.current.is_day) if w else ("", ""),
         "errors": dict(hub.errors),
+        "alerts_health": hub.alerts_health(),
         "alert": top and {
             "event": top.event, "color": R.alert_color(top), "when": R.when_text(top),
-            "more": len(hub.all_alerts) - 1, "rank": top.rank,
+            "more": len(hub.all_alerts) - 1, "rank": top.rank, "where": AL.where_text(top, hub.config.units),
         },
         "stale": bool(w and w.stale),
     }
@@ -250,18 +252,25 @@ def alerts_page(hub: Hub, cols: int) -> dict:
         empty = f"alerts unavailable: {res.error}"
     else:
         empty = "✓ No active NWS watches, warnings or advisories"
+    if res is not None and res.supported and not res.alerts and hub.config.nearby_mi > 0:
+        empty = f"✓ No active NWS alerts here, and no storm warnings within {hub.config.nearby_mi:g} mi"
     alerts = [
         {
             "id": a.id, "event": a.event, "severity": a.severity, "color": R.alert_color(a),
             "when": R.when_text(a), "headline": a.headline, "description": a.description,
             "instruction": a.instruction, "urgency": a.urgency, "certainty": a.certainty,
             "sender": a.sender, "area": a.area, "source": a.source,
+            "where": AL.where_text(a, hub.config.units),
+            "tags": [t.title() for t in (a.detection, a.damage) if t],
         }
         for a in hub.all_alerts
     ]
     disc = hub.discussion
+    health, bad = hub.alerts_health()
     return {
         "alerts": alerts, "empty": empty, "stale": bool(res and res.stale),
+        "health": health, "health_bad": bad, "nearby_mi": hub.config.nearby_mi,
+        "nearby_choices": [0, 10, 25, 50], "push": hub.push is not None,
         "fetched": iso(res.fetched_at) if res else "",
         "disc": disc and {
             "office": disc.office, "issued": iso(disc.issued), "stale": disc.stale,

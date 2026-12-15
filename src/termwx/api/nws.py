@@ -37,13 +37,31 @@ def _polygons(geom: dict | None) -> list[list[tuple[float, float]]]:
     return out
 
 
+WATCH_EVENTS = ("Tornado Watch", "Severe Thunderstorm Watch")
+
+
+def _counties(geocode) -> list[int]:
+    """SAME codes ("037119": a whole county, then state + county FIPS) as FIPS integers."""
+    codes = (geocode or {}).get("SAME") or [] if isinstance(geocode, dict) else []
+    return sorted({int(c[-5:]) for c in codes if isinstance(c, str) and len(c) == 6 and c.isdigit()})
+
+
+def _param(p: dict, *names: str) -> str:
+    params = p.get("parameters") or {}
+    for n in names:
+        v = params.get(n) if isinstance(params, dict) else None
+        if isinstance(v, list) and v and isinstance(v[0], str):
+            return v[0].strip()
+    return ""
+
+
 def parse_alerts(data: dict) -> list[Alert]:
     seen: set[str] = set()
     alerts: list[Alert] = []
     for feat in data.get("features") or []:
         p = feat.get("properties") or {}
         aid = p.get("id") or feat.get("id") or ""
-        if aid in seen or p.get("status", "Actual") != "Actual":
+        if aid in seen or p.get("status", "Actual") != "Actual" or p.get("messageType") == "Cancel":
             continue
         seen.add(aid)
         alerts.append(
@@ -62,33 +80,62 @@ def parse_alerts(data: dict) -> list[Alert]:
                 ends=_dt(p.get("ends")),
                 expires=_dt(p.get("expires")),
                 polygons=_polygons(feat.get("geometry")),
+                counties=_counties(p.get("geocode")),
+                vtec=_param(p, "VTEC"),
+                detection=_param(p, "tornadoDetection"),
+                damage=_param(p, "tornadoDamageThreat", "thunderstormDamageThreat", "flashFloodDamageThreat"),
+                message_type=p.get("messageType") or "",
             )
         )
     return sort_alerts(alerts)
 
 
 def sort_alerts(alerts: list[Alert]) -> list[Alert]:
-    return sorted(alerts, key=lambda a: (-a.rank, a.onset.timestamp() if a.onset else 0))
+    """Worst first; at the same severity, the ones over you, then the nearest."""
+    return sorted(alerts, key=lambda a: (-a.rank, a.is_nearby, a.distance_km or 0.0,
+                                         a.onset.timestamp() if a.onset else 0))
 
 
-async def fetch_alerts(http: Http, loc: Location) -> AlertsResult:
+async def fetch_alerts(http: Http, loc: Location, nearby_km: float = 0.0) -> AlertsResult:
+    """Alerts for the point, plus storm warnings within nearby_km or naming its county (see nearby.py).
+
+    Either query failing (with no fresh cached copy) marks the result stale with the error,
+    so a quiet "no alerts" never hides an outage.
+    """
     if loc.country_code and loc.country_code.upper() not in NWS_COUNTRIES:
         return AlertsResult([], supported=False)
+    geo_json = {"Accept": "application/geo+json"}
     try:
-        data, stale = await http.get_json(
-            ALERTS_URL,
-            {"point": f"{loc.lat:.4f},{loc.lon:.4f}"},
-            headers={"Accept": "application/geo+json"},
-        )
+        data, stale = await http.get_json(ALERTS_URL, {"point": f"{loc.lat:.4f},{loc.lon:.4f}"}, headers=geo_json)
     except FetchError as e:
         if e.status in (400, 404):
             return AlertsResult([], supported=False)
-        return AlertsResult([], error=str(e), stale=True)
-    return AlertsResult(parse_alerts(data), stale=stale)
+        data, stale, errors = None, True, [str(e)]
+    else:
+        errors = []
+    alerts = parse_alerts(data or {})
+    if nearby_km > 0:
+        from .. import nearby as NB
+
+        states = NB.states_around(loc.lat, loc.lon, nearby_km)
+        if states:
+            try:
+                area, area_stale = await http.get_json(
+                    ALERTS_URL, {"area": ",".join(states), "status": "actual"}, headers=geo_json)
+            except FetchError as e:
+                errors.append(f"nearby warnings: {e}")
+                stale = True
+            else:
+                stale = stale or area_stale
+                have = {a.id for a in alerts}
+                alerts += NB.nearby([a for a in parse_alerts(area or {}) if a.id not in have],
+                                    loc.lat, loc.lon, nearby_km)
+    return AlertsResult(sort_alerts(alerts), stale=stale, error="; ".join(errors))
 
 
 async def fetch_area_warnings(http: Http, states: list[str]) -> tuple[list[Alert], bool]:
-    """Active alerts with a polygon (storm-based warnings) anywhere in these states, for the radar map."""
+    """For the radar map: active alerts with a polygon (storm-based warnings) anywhere in these
+    states, plus tornado and severe thunderstorm watches (drawn by county)."""
     if not states:
         return [], False
     data, stale = await http.get_json(
@@ -96,7 +143,8 @@ async def fetch_area_warnings(http: Http, states: list[str]) -> tuple[list[Alert
         {"area": ",".join(sorted(states)), "status": "actual"},
         headers={"Accept": "application/geo+json"},
     )
-    return [a for a in parse_alerts(data or {}) if a.polygons], stale
+    alerts = parse_alerts(data or {})
+    return [a for a in alerts if a.polygons or (a.event in WATCH_EVENTS and a.counties)], stale
 
 
 # ── Area Forecast Discussion ─────────────────────────────────────────────────

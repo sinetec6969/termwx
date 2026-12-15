@@ -9,8 +9,11 @@
 </div>
 {% if top.alert %}
 <a class="banner{{ ' hot' if top.alert.rank >= 3 else '' }}" href="#alerts" style="--c:{{ top.alert.color }}">
-  <b>⚠ {{ top.alert.event }}</b>{% if top.alert.when %} <span>{{ top.alert.when }}</span>{% endif %}{% if top.alert.more %} <em>+{{ top.alert.more }} more</em>{% endif %}
+  <b>⚠ {{ top.alert.event }}</b>{% if top.alert.where %} <span>{{ top.alert.where }}</span>{% endif %}{% if top.alert.when %} <span>{{ top.alert.when }}</span>{% endif %}{% if top.alert.more %} <em>+{{ top.alert.more }} more</em>{% endif %}
 </a>
+{% endif %}
+{% if top.alerts_health[1] %}
+<a class="banner hot feed" href="#alerts"><b>{{ top.alerts_health[0] }}</b></a>
 {% endif %}
 {% if top.errors %}
 <div class="tb-errors">{% for k, v in top.errors.items() %}<span>{{ k }}: {{ v }}</span>{% endfor %}</div>

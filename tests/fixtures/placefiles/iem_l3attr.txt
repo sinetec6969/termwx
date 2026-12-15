@@ -1,0 +1,109 @@
+Refresh: 3
+Threshold: 45
+Title: IEM None NEXRAD L3 Attributes  @0315Z
+IconFile: 1, 32, 32, 16, 16, "https://mesonet.agron.iastate.edu/request/grx/storm_attribute.png"
+Font: 1, 11, 1, "Courier New"
+Object: 56.5560,-135.4444
+Threshold: 999
+Icon: 0,0,0,1,9,"KACG [T0] 03:09 Z\n" "Drct: 180 Speed: 14 kts\n"
+END:
+Line: 1, 0, "Cell [T0]"
+56.5560, -135.4444
+56.6841, -135.4444
+END:
+Icon: 56.5880,-135.4444,0,1,10,"+15 min"
+Icon: 56.6201,-135.4444,0,1,10,"+30 min"
+Icon: 56.6521,-135.4444,0,1,10,"+45 min"
+Object: 56.3621,-136.0146
+Threshold: 999
+Icon: 0,0,0,1,9,"KACG [V0] 03:09 Z\n" "Drct: 0 Speed: 0 kts\n"
+END:
+Object: 56.4221,-135.2658
+Threshold: 999
+Icon: 0,0,0,1,9,"KACG [Q0] 03:09 Z\n" "Drct: 160 Speed: 6 kts\n"
+END:
+Line: 1, 0, "Cell [Q0]"
+56.4221, -135.2658
+56.4740, -135.2999
+END:
+Icon: 56.4351,-135.2743,340,1,10,"+15 min"
+Icon: 56.4481,-135.2828,340,1,10,"+30 min"
+Icon: 56.4610,-135.2914,340,1,10,"+45 min"
+Object: 57.1293,-136.3066
+Threshold: 999
+Icon: 0,0,0,1,9,"KACG [P0] 03:09 Z\n" "Drct: 193 Speed: 12 kts\n"
+END:
+Line: 1, 0, "Cell [P0]"
+57.1293, -136.3066
+57.2348, -136.2617
+END:
+Icon: 57.1557,-136.2954,13,1,10,"+15 min"
+Icon: 57.1821,-136.2841,13,1,10,"+30 min"
+Icon: 57.2084,-136.2729,13,1,10,"+45 min"
+Object: 37.3746,128.1291
+Threshold: 999
+Icon: 0,0,0,1,9,"KKSG [V3] 03:07 Z\n" "Drct: 0 Speed: 0 kts\n"
+END:
+Object: 30.7071,-78.8846
+Threshold: 999
+Icon: 0,0,0,1,9,"KCLX [B1] 03:09 Z\n" "Drct: 251 Speed: 17 kts\n"
+END:
+Line: 1, 0, "Cell [B1]"
+30.7071, -78.8846
+30.7863, -78.6171
+END:
+Icon: 30.7269,-78.8177,71,1,10,"+15 min"
+Icon: 30.7467,-78.7509,71,1,10,"+30 min"
+Icon: 30.7665,-78.6840,71,1,10,"+45 min"
+Object: 30.7004,-79.2926
+Threshold: 999
+Icon: 0,0,0,1,9,"KCLX [Y5] 03:09 Z\n" "Drct: 282 Speed: 29 kts\n"
+END:
+Line: 1, 0, "Cell [Y5]"
+30.7004, -79.2926
+30.6141, -78.8207
+END:
+Icon: 30.6788,-79.1746,102,1,10,"+15 min"
+Icon: 30.6573,-79.0566,102,1,10,"+30 min"
+Icon: 30.6357,-78.9386,102,1,10,"+45 min"
+Object: 30.4124,-79.7999
+Threshold: 999
+Icon: 0,0,0,1,9,"KCLX [M1] 03:09 Z\n" "Drct: 256 Speed: 25 kts\n"
+END:
+Line: 1, 0, "Cell [M1]"
+30.4124, -79.7999
+30.4991, -79.3964
+END:
+Icon: 30.4341,-79.6990,76,1,10,"+15 min"
+Icon: 30.4558,-79.5982,76,1,10,"+30 min"
+Icon: 30.4775,-79.4973,76,1,10,"+45 min"
+Object: 30.8050,-79.5034
+Threshold: 999
+Icon: 0,0,0,1,9,"KCLX [Q3] 03:09 Z\n" "Drct: 256 Speed: 41 kts\n"
+END:
+Line: 1, 0, "Cell [Q3]"
+30.8050, -79.5034
+30.9466, -78.8415
+END:
+Icon: 30.8404,-79.3379,76,1,10,"+15 min"
+Icon: 30.8758,-79.1725,76,1,10,"+30 min"
+Icon: 30.9112,-79.0070,76,1,10,"+45 min"
+Object: 30.9053,-78.4756
+Threshold: 999
+Icon: 0,0,0,1,9,"KCLX [H6] 03:09 Z\n" "Drct: 0 Speed: 0 kts\n"
+END:
+Object: 30.6053,-80.1075
+Threshold: 999
+Icon: 0,0,0,1,9,"KCLX [K0] 03:09 Z\n" "Drct: 281 Speed: 47 kts\n"
+END:
+Line: 1, 0, "Cell [K0]"
+30.6053, -80.1075
+30.4768, -79.3399
+END:
+Icon: 30.5732,-79.9156,101,1,10,"+15 min"
+Icon: 30.5411,-79.7237,101,1,10,"+30 min"
+Icon: 30.5090,-79.5318,101,1,10,"+45 min"
+Object: 30.3616,-80.1569
+Threshold: 999
+Icon: 0,0,0,1,9,"KCLX [E9] 03:09 Z\n" "Drct: 0 Speed: 0 kts\n"
+END:

@@ -1,0 +1,1239 @@
+{
+ "type": "FeatureCollection",
+ "title": "NWS Tornado Warnings, NC/SC, 2026-12-10 (api.weather.gov, trimmed)",
+ "features": [
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8602ed62ce97d27b4a7eeac9fa136d2221149d9a.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -81.32,
+       35.04
+      ],
+      [
+       -81.49,
+       35.12
+      ],
+      [
+       -81.45,
+       35.21
+      ],
+      [
+       -81.32,
+       35.21
+      ],
+      [
+       -81.32,
+       35.19
+      ],
+      [
+       -81.33,
+       35.17
+      ],
+      [
+       -81.32,
+       35.16
+      ],
+      [
+       -81.26,
+       35.16
+      ],
+      [
+       -81.32,
+       35.04
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.8602ed62ce97d27b4a7eeac9fa136d2221149d9a.001.1",
+    "areaDesc": "Cleveland, NC; Cherokee, SC; York, SC",
+    "geocode": {
+     "SAME": [
+      "037045",
+      "045021",
+      "045091"
+     ]
+    },
+    "sent": "2026-12-10T16:47:00-05:00",
+    "effective": "2026-12-10T16:47:00-05:00",
+    "onset": "2026-12-10T16:47:00-05:00",
+    "expires": "2026-12-10T17:15:00-05:00",
+    "ends": "2026-12-10T17:15:00-05:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Extreme",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Tornado Warning",
+    "senderName": "NWS Greenville-Spartanburg SC",
+    "headline": "Tornado Warning issued December 10 at 4:47PM EST until December 10 at 5:15PM EST by NWS Greenville-Spartanburg SC",
+    "description": "TORGSP\n\nThe National Weather Service in Greenville-Spartanburg has issued a\n\n* Tornado Warning for...\nSoutheastern Cleveland County in the Piedmont of North Carolina...\nNorthwestern York County in Upstate South Carolina...\nNortheastern Cherokee County in Upstate South Carolina...\n\n* Until 515 PM EST.\n\n* At 447 PM EST, a severe thunderstorm capable of producing a tornado\nwas located 10 miles southeast of Shelby, or near Grover, moving\neast at 25 mph.\n\nHAZARD...Tornado.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Flying debris will be dangerous to those caught without\nshelter. Mobile homes wil",
+    "instruction": "TAKE COVER NOW! Move to a basement or an interior room on the lowest\nfloor of a sturdy building. Avoid windows. If you are outdoors, in a\nmobile home, or in a vehicle, move to the closest substantial shelter\nand protect yourself from flying debris.\n\nPlease report damaging winds, hail, or flooding to the National\nWeather Service by calling toll free, 1, 800, 2 6 7, 8 1 0 1, or by\nposting on our Facebook page, or post it to X using hashtag nwsgsp.\nYour message should describe the event and the specific location\nwhere it occurred.",
+    "parameters": {
+     "maxHailSize": [
+      "Up to .75"
+     ],
+     "tornadoDetection": [
+      "RADAR INDICATED"
+     ],
+     "VTEC": [
+      "/O.NEW.KGSP.TO.W.0017.261210T2147Z-261210T2215Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.4283ad2dd98d9a3fc7a60bd6aa639b56fc90a8f3.002.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -81.28,
+       35.12
+      ],
+      [
+       -81.31,
+       35.07
+      ],
+      [
+       -81.4,
+       35.11
+      ],
+      [
+       -81.4,
+       35.14
+      ],
+      [
+       -81.37,
+       35.17
+      ],
+      [
+       -81.32,
+       35.16
+      ],
+      [
+       -81.26,
+       35.16
+      ],
+      [
+       -81.28,
+       35.12
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.4283ad2dd98d9a3fc7a60bd6aa639b56fc90a8f3.002.1",
+    "areaDesc": "York, SC",
+    "geocode": {
+     "SAME": [
+      "045091"
+     ]
+    },
+    "sent": "2026-12-10T16:57:00-05:00",
+    "effective": "2026-12-10T16:57:00-05:00",
+    "onset": "2026-12-10T16:57:00-05:00",
+    "expires": "2026-12-10T17:15:00-05:00",
+    "ends": "2026-12-10T17:15:00-05:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Extreme",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Tornado Warning",
+    "senderName": "NWS Greenville-Spartanburg SC",
+    "headline": "Tornado Warning issued December 10 at 4:57PM EST until December 10 at 5:15PM EST by NWS Greenville-Spartanburg SC",
+    "description": "At 457 PM EST, a severe thunderstorm capable of producing a tornado\nwas located 11 miles northwest of York, or over Kings Mountain State\nPark, moving southeast at 30 mph.\n\nHAZARD...Tornado.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Flying debris will be dangerous to those caught without\nshelter. Mobile homes will be damaged or destroyed. Damage\nto roofs, windows, and vehicles will occur.  Tree damage is\nlikely.\n\nThis dangerous storm will be near...\nKings Mountain State Park around 500 PM EST.\n\nOther locations impacted by this tornadic thunderstorm include\nBethany.",
+    "instruction": "TAKE COVER NOW! Move to a basement or an interior room on the lowest\nfloor of a sturdy building. Avoid windows. If you are outdoors, in a\nmobile home, or in a vehicle, move to the closest substantial shelter\nand protect yourself from flying debris.\n\nPlease report damaging winds, hail, or flooding to the National\nWeather Service by calling toll free, 1, 800, 2 6 7, 8 1 0 1, or by\nposting on our Facebook page, or post it to X using hashtag nwsgsp.\nYour message should describe the event and the specific location\nwhere it occurred.",
+    "parameters": {
+     "maxHailSize": [
+      "Up to .75"
+     ],
+     "tornadoDetection": [
+      "RADAR INDICATED"
+     ],
+     "VTEC": [
+      "/O.CON.KGSP.TO.W.0017.000000T0000Z-261210T2215Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.4283ad2dd98d9a3fc7a60bd6aa639b56fc90a8f3.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -81.28,
+       35.12
+      ],
+      [
+       -81.31,
+       35.07
+      ],
+      [
+       -81.4,
+       35.11
+      ],
+      [
+       -81.4,
+       35.14
+      ],
+      [
+       -81.37,
+       35.17
+      ],
+      [
+       -81.32,
+       35.16
+      ],
+      [
+       -81.26,
+       35.16
+      ],
+      [
+       -81.28,
+       35.12
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.4283ad2dd98d9a3fc7a60bd6aa639b56fc90a8f3.001.1",
+    "areaDesc": "Cleveland, NC; Cherokee, SC",
+    "geocode": {
+     "SAME": [
+      "037045",
+      "045021"
+     ]
+    },
+    "sent": "2026-12-10T16:57:00-05:00",
+    "effective": "2026-12-10T16:57:00-05:00",
+    "onset": "2026-12-10T16:57:00-05:00",
+    "expires": "2026-12-10T17:12:35-05:00",
+    "ends": "2026-12-10T17:15:00-05:00",
+    "status": "Actual",
+    "messageType": "Cancel",
+    "category": "Met",
+    "severity": "Minor",
+    "certainty": "Observed",
+    "urgency": "Past",
+    "event": "Tornado Warning",
+    "senderName": "NWS Greenville-Spartanburg SC",
+    "headline": "The Tornado Warning has been cancelled.",
+    "description": "The Tornado Warning has been cancelled and is no longer in effect.",
+    "instruction": null,
+    "parameters": {
+     "VTEC": [
+      "/O.CAN.KGSP.TO.W.0017.000000T0000Z-261210T2215Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.356f640d2e714f27880ff6b4bc597c0bee9304ac.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -81.28,
+       35.12
+      ],
+      [
+       -81.31,
+       35.07
+      ],
+      [
+       -81.36,
+       35.1
+      ],
+      [
+       -81.34,
+       35.16
+      ],
+      [
+       -81.26,
+       35.16
+      ],
+      [
+       -81.28,
+       35.12
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.356f640d2e714f27880ff6b4bc597c0bee9304ac.001.1",
+    "areaDesc": "York, SC",
+    "geocode": {
+     "SAME": [
+      "045091"
+     ]
+    },
+    "sent": "2026-12-10T17:02:00-05:00",
+    "effective": "2026-12-10T17:02:00-05:00",
+    "onset": "2026-12-10T17:02:00-05:00",
+    "expires": "2026-12-10T17:15:00-05:00",
+    "ends": "2026-12-10T17:15:00-05:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Extreme",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Tornado Warning",
+    "senderName": "NWS Greenville-Spartanburg SC",
+    "headline": "Tornado Warning issued December 10 at 5:02PM EST until December 10 at 5:15PM EST by NWS Greenville-Spartanburg SC",
+    "description": "At 502 PM EST, a severe thunderstorm capable of producing a tornado\nwas located 9 miles northwest of York, or near Kings Mountain State\nPark, moving east at 30 mph.\n\nHAZARD...Tornado.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Flying debris will be dangerous to those caught without\nshelter. Mobile homes will be damaged or destroyed. Damage\nto roofs, windows, and vehicles will occur.  Tree damage is\nlikely.\n\nThis tornadic thunderstorm will remain over mainly rural areas of\nnorth central York County, including the following locations...\nBethany.",
+    "instruction": "TAKE COVER NOW! Move to a basement or an interior room on the lowest\nfloor of a sturdy building. Avoid windows. If you are outdoors, in a\nmobile home, or in a vehicle, move to the closest substantial shelter\nand protect yourself from flying debris.\n\nPlease report damaging winds, hail, or flooding to the National\nWeather Service by calling toll free, 1, 800, 2 6 7, 8 1 0 1, or by\nposting on our Facebook page, or post it to X using hashtag nwsgsp.\nYour message should describe the event and the specific location\nwhere it occurred.",
+    "parameters": {
+     "maxHailSize": [
+      "Up to .75"
+     ],
+     "tornadoDetection": [
+      "RADAR INDICATED"
+     ],
+     "VTEC": [
+      "/O.CON.KGSP.TO.W.0017.000000T0000Z-261210T2215Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5ee56260fecd16c11409c55744c870a3cc5f3078.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -81.28,
+       35.12
+      ],
+      [
+       -81.31,
+       35.07
+      ],
+      [
+       -81.36,
+       35.1
+      ],
+      [
+       -81.34,
+       35.16
+      ],
+      [
+       -81.26,
+       35.16
+      ],
+      [
+       -81.28,
+       35.12
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.5ee56260fecd16c11409c55744c870a3cc5f3078.001.1",
+    "areaDesc": "York, SC",
+    "geocode": {
+     "SAME": [
+      "045091"
+     ]
+    },
+    "sent": "2026-12-10T17:07:00-05:00",
+    "effective": "2026-12-10T17:07:00-05:00",
+    "onset": "2026-12-10T17:07:00-05:00",
+    "expires": "2026-12-10T17:17:00-05:00",
+    "ends": "2026-12-10T17:15:00-05:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Extreme",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Tornado Warning",
+    "senderName": "NWS Greenville-Spartanburg SC",
+    "headline": "Tornado Warning issued December 10 at 5:07PM EST until December 10 at 5:15PM EST by NWS Greenville-Spartanburg SC",
+    "description": "The storm which prompted the warning has weakened below severe\nlimits, and no longer appears capable of producing a tornado.\nTherefore, the warning will be allowed to expire.  However, small\nhail and gusty winds are still possible with this thunderstorm.",
+    "instruction": null,
+    "parameters": {
+     "VTEC": [
+      "/O.EXP.KGSP.TO.W.0017.000000T0000Z-261210T2215Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8e00d230ed7010ea755ecb4baca7ed25609cf450.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -80.88,
+       35.05
+      ],
+      [
+       -80.91,
+       35.07
+      ],
+      [
+       -80.9,
+       35.03
+      ],
+      [
+       -80.91,
+       35.01
+      ],
+      [
+       -80.89,
+       34.99
+      ],
+      [
+       -80.9,
+       34.83
+      ],
+      [
+       -81.19,
+       35.04
+      ],
+      [
+       -81.1,
+       35.14
+      ],
+      [
+       -80.88,
+       35.09
+      ],
+      [
+       -80.88,
+       35.05
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.8e00d230ed7010ea755ecb4baca7ed25609cf450.001.1",
+    "areaDesc": "Mecklenburg, NC; York, SC",
+    "geocode": {
+     "SAME": [
+      "037119",
+      "045091"
+     ]
+    },
+    "sent": "2026-12-10T17:35:00-05:00",
+    "effective": "2026-12-10T17:35:00-05:00",
+    "onset": "2026-12-10T17:35:00-05:00",
+    "expires": "2026-12-10T18:15:00-05:00",
+    "ends": "2026-12-10T18:15:00-05:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Extreme",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Tornado Warning",
+    "senderName": "NWS Greenville-Spartanburg SC",
+    "headline": "Tornado Warning issued December 10 at 5:35PM EST until December 10 at 6:15PM EST by NWS Greenville-Spartanburg SC",
+    "description": "TORGSP\n\nThe National Weather Service in Greenville-Spartanburg has issued a\n\n* Tornado Warning for...\nSouthwestern Mecklenburg County in the Piedmont of North\nCarolina...\nEastern York County in Upstate South Carolina...\n\n* Until 615 PM EST.\n\n* At 535 PM EST, a severe thunderstorm capable of producing a tornado\nwas located 8 miles northwest of Rock Hill, or near Lake Wylie,\nmoving southeast at 25 mph.\n\nHAZARD...Tornado.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Flying debris will be dangerous to those caught without\nshelter. Mobile homes will be damaged or destroyed.\nDamage to roofs, window",
+    "instruction": "TAKE COVER NOW! Move to a basement or an interior room on the lowest\nfloor of a sturdy building. Avoid windows. If you are outdoors, in a\nmobile home, or in a vehicle, move to the closest substantial shelter\nand protect yourself from flying debris.\n\nPlease report damaging winds, hail, or flooding to the National\nWeather Service by calling toll free, 1, 800, 2 6 7, 8 1 0 1, or by\nposting on our Facebook page, or post it to X using hashtag nwsgsp.\nYour message should describe the event and the specific location\nwhere it occurred.",
+    "parameters": {
+     "maxHailSize": [
+      "Up to .75"
+     ],
+     "tornadoDetection": [
+      "RADAR INDICATED"
+     ],
+     "VTEC": [
+      "/O.NEW.KGSP.TO.W.0018.261210T2235Z-261210T2315Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.f9e4878b2f968076acfa7c319f09c08c317c9174.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -80.9,
+       34.88
+      ],
+      [
+       -81.07,
+       35
+      ],
+      [
+       -81.03,
+       35.05
+      ],
+      [
+       -80.98,
+       35.08
+      ],
+      [
+       -80.91,
+       35.07
+      ],
+      [
+       -80.9,
+       35.06
+      ],
+      [
+       -80.9,
+       35.03
+      ],
+      [
+       -80.91,
+       35.01
+      ],
+      [
+       -80.89,
+       34.99
+      ],
+      [
+       -80.9,
+       34.88
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.f9e4878b2f968076acfa7c319f09c08c317c9174.001.1",
+    "areaDesc": "Mecklenburg, NC",
+    "geocode": {
+     "SAME": [
+      "037119"
+     ]
+    },
+    "sent": "2026-12-10T17:50:00-05:00",
+    "effective": "2026-12-10T17:50:00-05:00",
+    "onset": "2026-12-10T17:50:00-05:00",
+    "expires": "2026-12-10T18:05:44-05:00",
+    "ends": "2026-12-10T18:15:00-05:00",
+    "status": "Actual",
+    "messageType": "Cancel",
+    "category": "Met",
+    "severity": "Minor",
+    "certainty": "Observed",
+    "urgency": "Past",
+    "event": "Tornado Warning",
+    "senderName": "NWS Greenville-Spartanburg SC",
+    "headline": "The Tornado Warning has been cancelled.",
+    "description": "The Tornado Warning has been cancelled and is no longer in effect.",
+    "instruction": null,
+    "parameters": {
+     "VTEC": [
+      "/O.CAN.KGSP.TO.W.0018.000000T0000Z-261210T2315Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.f9e4878b2f968076acfa7c319f09c08c317c9174.002.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -80.9,
+       34.88
+      ],
+      [
+       -81.07,
+       35
+      ],
+      [
+       -81.03,
+       35.05
+      ],
+      [
+       -80.98,
+       35.08
+      ],
+      [
+       -80.91,
+       35.07
+      ],
+      [
+       -80.9,
+       35.06
+      ],
+      [
+       -80.9,
+       35.03
+      ],
+      [
+       -80.91,
+       35.01
+      ],
+      [
+       -80.89,
+       34.99
+      ],
+      [
+       -80.9,
+       34.88
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.f9e4878b2f968076acfa7c319f09c08c317c9174.002.1",
+    "areaDesc": "York, SC",
+    "geocode": {
+     "SAME": [
+      "045091"
+     ]
+    },
+    "sent": "2026-12-10T17:50:00-05:00",
+    "effective": "2026-12-10T17:50:00-05:00",
+    "onset": "2026-12-10T17:50:00-05:00",
+    "expires": "2026-12-10T18:15:00-05:00",
+    "ends": "2026-12-10T18:15:00-05:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Extreme",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Tornado Warning",
+    "senderName": "NWS Greenville-Spartanburg SC",
+    "headline": "Tornado Warning issued December 10 at 5:50PM EST until December 10 at 6:15PM EST by NWS Greenville-Spartanburg SC",
+    "description": "At 550 PM EST, a severe thunderstorm capable of producing a tornado\nwas located 4 miles north of Rock Hill, or near Tega Cay, moving\nsoutheast at 25 mph.\n\nHAZARD...Tornado.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Flying debris will be dangerous to those caught without\nshelter. Mobile homes will be damaged or destroyed. Damage\nto roofs, windows, and vehicles will occur.  Tree damage is\nlikely.\n\nThis dangerous storm will be near...\nFort Mill around 600 PM EST.",
+    "instruction": "TAKE COVER NOW! Move to a basement or an interior room on the lowest\nfloor of a sturdy building. Avoid windows. If you are outdoors, in a\nmobile home, or in a vehicle, move to the closest substantial shelter\nand protect yourself from flying debris.\n\nPlease report damaging winds, hail, or flooding to the National\nWeather Service by calling toll free, 1, 800, 2 6 7, 8 1 0 1, or by\nposting on our Facebook page, or post it to X using hashtag nwsgsp.\nYour message should describe the event and the specific location\nwhere it occurred.",
+    "parameters": {
+     "maxHailSize": [
+      "Up to .75"
+     ],
+     "tornadoDetection": [
+      "RADAR INDICATED"
+     ],
+     "VTEC": [
+      "/O.CON.KGSP.TO.W.0018.000000T0000Z-261210T2315Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c67a8be4b5dab2b38a6e981bc42b091b4cb3fbff.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -80.9,
+       35.07
+      ],
+      [
+       -80.78,
+       34.93
+      ],
+      [
+       -80.87,
+       34.94
+      ],
+      [
+       -80.87,
+       34.96
+      ],
+      [
+       -80.91,
+       35.01
+      ],
+      [
+       -80.9,
+       35.03
+      ],
+      [
+       -80.9,
+       35.04
+      ],
+      [
+       -80.91,
+       35.05
+      ],
+      [
+       -80.9,
+       35.07
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.c67a8be4b5dab2b38a6e981bc42b091b4cb3fbff.001.1",
+    "areaDesc": "Lancaster, SC",
+    "geocode": {
+     "SAME": [
+      "045057"
+     ]
+    },
+    "sent": "2026-12-10T17:54:00-05:00",
+    "effective": "2026-12-10T17:54:00-05:00",
+    "onset": "2026-12-10T17:54:00-05:00",
+    "expires": "2026-12-10T18:30:00-05:00",
+    "ends": "2026-12-10T18:30:00-05:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Extreme",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Tornado Warning",
+    "senderName": "NWS Columbia SC",
+    "headline": "Tornado Warning issued December 10 at 5:54PM EST until December 10 at 6:30PM EST by NWS Columbia SC",
+    "description": "TORCAE\n\nThe National Weather Service in Columbia has issued a\n\n* Tornado Warning for...\nNorthwestern Lancaster County in central South Carolina...\n\n* Until 630 PM EST.\n\n* At 554 PM EST, a severe thunderstorm capable of producing a tornado\nwas located over Fort Mill, or near Indian Land, moving east at 30\nmph.\n\nHAZARD...Tornado.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Flying debris will be dangerous to those caught without\nshelter. Mobile homes will be damaged or destroyed.\nDamage to roofs, windows, and vehicles will occur.  Tree\ndamage is likely.\n\n* This dangerous storm will be near...\nI",
+    "instruction": "TAKE COVER NOW! If you are outdoors, in a mobile home, or in a\nvehicle, move to an interior room or closet on the lowest floor of a\nsturdy building immediately.\n\nTornadoes are nearly impossible to see at night. Do not wait to see\nor hear the tornado. Immediately move to an interior room or closet\non the lowest floor of a sturdy building.\n\nReport any hail, damaging winds or flooding directly to the Columbia\nNational Weather Service when it is safe to do so. You can send\nreports by Facebook or X to NWSColumbia or by e-mail at\nNWS.Columbia@noaa.gov.",
+    "parameters": {
+     "maxHailSize": [
+      "Up to .75"
+     ],
+     "tornadoDetection": [
+      "RADAR INDICATED"
+     ],
+     "VTEC": [
+      "/O.NEW.KCAE.TO.W.0018.261210T2254Z-261210T2330Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.0b223af9d3b15523d58d3090f447315907f6ea8d.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -80.9,
+       34.88
+      ],
+      [
+       -81.07,
+       35
+      ],
+      [
+       -81.03,
+       35.05
+      ],
+      [
+       -80.98,
+       35.08
+      ],
+      [
+       -80.91,
+       35.07
+      ],
+      [
+       -80.9,
+       35.06
+      ],
+      [
+       -80.9,
+       35.03
+      ],
+      [
+       -80.91,
+       35.01
+      ],
+      [
+       -80.89,
+       34.99
+      ],
+      [
+       -80.9,
+       34.88
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.0b223af9d3b15523d58d3090f447315907f6ea8d.001.1",
+    "areaDesc": "York, SC",
+    "geocode": {
+     "SAME": [
+      "045091"
+     ]
+    },
+    "sent": "2026-12-10T18:01:00-05:00",
+    "effective": "2026-12-10T18:01:00-05:00",
+    "onset": "2026-12-10T18:01:00-05:00",
+    "expires": "2026-12-10T18:16:49-05:00",
+    "ends": "2026-12-10T18:15:00-05:00",
+    "status": "Actual",
+    "messageType": "Cancel",
+    "category": "Met",
+    "severity": "Minor",
+    "certainty": "Observed",
+    "urgency": "Past",
+    "event": "Tornado Warning",
+    "senderName": "NWS Greenville-Spartanburg SC",
+    "headline": "The Tornado Warning has been cancelled.",
+    "description": "The Tornado Warning has been cancelled and is no longer in effect.",
+    "instruction": null,
+    "parameters": {
+     "VTEC": [
+      "/O.CAN.KGSP.TO.W.0018.000000T0000Z-261210T2315Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.4e23f912d8c5909630b345f32be01aeb08623e19.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -80.61,
+       34.88
+      ],
+      [
+       -80.78,
+       34.9
+      ],
+      [
+       -80.79,
+       34.91
+      ],
+      [
+       -80.78,
+       34.94
+      ],
+      [
+       -80.85,
+       35.02
+      ],
+      [
+       -80.89,
+       35.07
+      ],
+      [
+       -80.55,
+       35.04
+      ],
+      [
+       -80.61,
+       34.88
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.4e23f912d8c5909630b345f32be01aeb08623e19.001.1",
+    "areaDesc": "Mecklenburg, NC; Union, NC",
+    "geocode": {
+     "SAME": [
+      "037119",
+      "037179"
+     ]
+    },
+    "sent": "2026-12-10T18:06:00-05:00",
+    "effective": "2026-12-10T18:06:00-05:00",
+    "onset": "2026-12-10T18:06:00-05:00",
+    "expires": "2026-12-10T18:45:00-05:00",
+    "ends": "2026-12-10T18:45:00-05:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Extreme",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Tornado Warning",
+    "senderName": "NWS Greenville-Spartanburg SC",
+    "headline": "Tornado Warning issued December 10 at 6:06PM EST until December 10 at 6:45PM EST by NWS Greenville-Spartanburg SC",
+    "description": "TORGSP\n\nThe National Weather Service in Greenville-Spartanburg has issued a\n\n* Tornado Warning for...\nSouth central Mecklenburg County in the Piedmont of North\nCarolina...\nSouthwestern Union County in the Piedmont of North Carolina...\n\n* Until 645 PM EST.\n\n* At 606 PM EST, a severe thunderstorm capable of producing a tornado\nwas located near Indian Land, or over Marvin, moving east at 30\nmph.\n\nHAZARD...Tornado.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Flying debris will be dangerous to those caught without\nshelter. Mobile homes will be damaged or destroyed.\nDamage to roofs, windows, and v",
+    "instruction": "TAKE COVER NOW! Move to a basement or an interior room on the lowest\nfloor of a sturdy building. Avoid windows. If you are outdoors, in a\nmobile home, or in a vehicle, move to the closest substantial shelter\nand protect yourself from flying debris.\n\nPlease report damaging winds, hail, or flooding to the National\nWeather Service by calling toll free, 1, 800, 2 6 7, 8 1 0 1, or by\nposting on our Facebook page, or post it to X using hashtag nwsgsp.\nYour message should describe the event and the specific location\nwhere it occurred.",
+    "parameters": {
+     "maxHailSize": [
+      "Up to .75"
+     ],
+     "tornadoDetection": [
+      "RADAR INDICATED"
+     ],
+     "VTEC": [
+      "/O.NEW.KGSP.TO.W.0019.261210T2306Z-261210T2345Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.95fc158356e309a2bacb9cb799fe8905ec1ce633.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -80.61,
+       34.88
+      ],
+      [
+       -80.78,
+       34.92
+      ],
+      [
+       -80.78,
+       34.94
+      ],
+      [
+       -80.84,
+       35.01
+      ],
+      [
+       -80.8,
+       35.03
+      ],
+      [
+       -80.56,
+       35.02
+      ],
+      [
+       -80.61,
+       34.88
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.95fc158356e309a2bacb9cb799fe8905ec1ce633.001.1",
+    "areaDesc": "Mecklenburg, NC",
+    "geocode": {
+     "SAME": [
+      "037119"
+     ]
+    },
+    "sent": "2026-12-10T18:16:00-05:00",
+    "effective": "2026-12-10T18:16:00-05:00",
+    "onset": "2026-12-10T18:16:00-05:00",
+    "expires": "2026-12-10T18:31:52-05:00",
+    "ends": "2026-12-10T18:45:00-05:00",
+    "status": "Actual",
+    "messageType": "Cancel",
+    "category": "Met",
+    "severity": "Minor",
+    "certainty": "Observed",
+    "urgency": "Past",
+    "event": "Tornado Warning",
+    "senderName": "NWS Greenville-Spartanburg SC",
+    "headline": "The Tornado Warning has been cancelled.",
+    "description": "The Tornado Warning has been cancelled and is no longer in effect.",
+    "instruction": null,
+    "parameters": {
+     "VTEC": [
+      "/O.CAN.KGSP.TO.W.0019.000000T0000Z-261210T2345Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.95fc158356e309a2bacb9cb799fe8905ec1ce633.002.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -80.61,
+       34.88
+      ],
+      [
+       -80.78,
+       34.92
+      ],
+      [
+       -80.78,
+       34.94
+      ],
+      [
+       -80.84,
+       35.01
+      ],
+      [
+       -80.8,
+       35.03
+      ],
+      [
+       -80.56,
+       35.02
+      ],
+      [
+       -80.61,
+       34.88
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.95fc158356e309a2bacb9cb799fe8905ec1ce633.002.1",
+    "areaDesc": "Union, NC",
+    "geocode": {
+     "SAME": [
+      "037179"
+     ]
+    },
+    "sent": "2026-12-10T18:16:00-05:00",
+    "effective": "2026-12-10T18:16:00-05:00",
+    "onset": "2026-12-10T18:16:00-05:00",
+    "expires": "2026-12-10T18:45:00-05:00",
+    "ends": "2026-12-10T18:45:00-05:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Extreme",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Tornado Warning",
+    "senderName": "NWS Greenville-Spartanburg SC",
+    "headline": "Tornado Warning issued December 10 at 6:16PM EST until December 10 at 6:45PM EST by NWS Greenville-Spartanburg SC",
+    "description": "At 616 PM EST, a severe thunderstorm capable of producing a tornado\nwas located 7 miles east of Indian Land, or near Wesley Chapel,\nmoving east at 30 mph.\n\nHAZARD...Tornado.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Flying debris will be dangerous to those caught without\nshelter. Mobile homes will be damaged or destroyed. Damage\nto roofs, windows, and vehicles will occur.  Tree damage is\nlikely.\n\nThis dangerous storm will be near...\nWesley Chapel, Waxhaw, and Mineral Springs around 620 PM EST.",
+    "instruction": "TAKE COVER NOW! Move to a basement or an interior room on the lowest\nfloor of a sturdy building. Avoid windows. If you are outdoors, in a\nmobile home, or in a vehicle, move to the closest substantial shelter\nand protect yourself from flying debris.\n\nPlease report damaging winds, hail, or flooding to the National\nWeather Service by calling toll free, 1, 800, 2 6 7, 8 1 0 1, or by\nposting on our Facebook page, or post it to X using hashtag nwsgsp.\nYour message should describe the event and the specific location\nwhere it occurred.",
+    "parameters": {
+     "maxHailSize": [
+      "Up to .75"
+     ],
+     "tornadoDetection": [
+      "RADAR INDICATED"
+     ],
+     "VTEC": [
+      "/O.CON.KGSP.TO.W.0019.000000T0000Z-261210T2345Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5bc63b446d5600528a9afbececbd337e8e38bfe2.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -80.9,
+       35.07
+      ],
+      [
+       -80.78,
+       34.93
+      ],
+      [
+       -80.87,
+       34.94
+      ],
+      [
+       -80.87,
+       34.96
+      ],
+      [
+       -80.91,
+       35.01
+      ],
+      [
+       -80.9,
+       35.03
+      ],
+      [
+       -80.9,
+       35.04
+      ],
+      [
+       -80.91,
+       35.05
+      ],
+      [
+       -80.9,
+       35.07
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.5bc63b446d5600528a9afbececbd337e8e38bfe2.001.1",
+    "areaDesc": "Lancaster, SC",
+    "geocode": {
+     "SAME": [
+      "045057"
+     ]
+    },
+    "sent": "2026-12-10T18:17:00-05:00",
+    "effective": "2026-12-10T18:17:00-05:00",
+    "onset": "2026-12-10T18:17:00-05:00",
+    "expires": "2026-12-10T18:32:24-05:00",
+    "ends": "2026-12-10T18:30:00-05:00",
+    "status": "Actual",
+    "messageType": "Cancel",
+    "category": "Met",
+    "severity": "Minor",
+    "certainty": "Observed",
+    "urgency": "Past",
+    "event": "Tornado Warning",
+    "senderName": "NWS Columbia SC",
+    "headline": "The Tornado Warning has been cancelled.",
+    "description": "The Tornado Warning has been cancelled and is no longer in effect.",
+    "instruction": null,
+    "parameters": {
+     "VTEC": [
+      "/O.CAN.KCAE.TO.W.0018.000000T0000Z-261210T2330Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5665358c4054e662898a4990961bb0c1ca62c5af.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -80.63,
+       34.89
+      ],
+      [
+       -80.77,
+       34.95
+      ],
+      [
+       -80.75,
+       35.01
+      ],
+      [
+       -80.57,
+       35
+      ],
+      [
+       -80.61,
+       34.88
+      ],
+      [
+       -80.63,
+       34.89
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.5665358c4054e662898a4990961bb0c1ca62c5af.001.1",
+    "areaDesc": "Union, NC",
+    "geocode": {
+     "SAME": [
+      "037179"
+     ]
+    },
+    "sent": "2026-12-10T18:32:00-05:00",
+    "effective": "2026-12-10T18:32:00-05:00",
+    "onset": "2026-12-10T18:32:00-05:00",
+    "expires": "2026-12-10T18:45:00-05:00",
+    "ends": "2026-12-10T18:45:00-05:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Extreme",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Tornado Warning",
+    "senderName": "NWS Greenville-Spartanburg SC",
+    "headline": "Tornado Warning issued December 10 at 6:32PM EST until December 10 at 6:45PM EST by NWS Greenville-Spartanburg SC",
+    "description": "At 632 PM EST, a severe thunderstorm capable of producing a tornado\nwas located 5 miles southwest of Monroe, or near Mineral Springs,\nmoving east at 50 mph.\n\nHAZARD...Tornado.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Flying debris will be dangerous to those caught without\nshelter. Mobile homes will be damaged or destroyed. Damage\nto roofs, windows, and vehicles will occur.  Tree damage is\nlikely.\n\nThis tornadic thunderstorm will remain over mainly rural areas of\nsouthwestern Union County.",
+    "instruction": "TAKE COVER NOW! Move to a basement or an interior room on the lowest\nfloor of a sturdy building. Avoid windows. If you are outdoors, in a\nmobile home, or in a vehicle, move to the closest substantial shelter\nand protect yourself from flying debris.\n\nPlease report damaging winds, hail, or flooding to the National\nWeather Service by calling toll free, 1, 800, 2 6 7, 8 1 0 1, or by\nposting on our Facebook page, or post it to X using hashtag nwsgsp.\nYour message should describe the event and the specific location\nwhere it occurred.",
+    "parameters": {
+     "maxHailSize": [
+      "Up to .75"
+     ],
+     "tornadoDetection": [
+      "RADAR INDICATED"
+     ],
+     "VTEC": [
+      "/O.CON.KGSP.TO.W.0019.000000T0000Z-261210T2345Z/"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.7eddd0bd7e310d16be5c6dd54596aa4748cec323.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -80.67,
+       34.95
+      ],
+      [
+       -80.65,
+       34.99
+      ],
+      [
+       -80.57,
+       34.99
+      ],
+      [
+       -80.6,
+       34.9
+      ],
+      [
+       -80.67,
+       34.95
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.7eddd0bd7e310d16be5c6dd54596aa4748cec323.001.1",
+    "areaDesc": "Union, NC",
+    "geocode": {
+     "SAME": [
+      "037179"
+     ]
+    },
+    "sent": "2026-12-10T18:37:00-05:00",
+    "effective": "2026-12-10T18:37:00-05:00",
+    "onset": "2026-12-10T18:37:00-05:00",
+    "expires": "2026-12-10T18:45:00-05:00",
+    "ends": "2026-12-10T18:45:00-05:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Extreme",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Tornado Warning",
+    "senderName": "NWS Greenville-Spartanburg SC",
+    "headline": "Tornado Warning issued December 10 at 6:37PM EST until December 10 at 6:45PM EST by NWS Greenville-Spartanburg SC",
+    "description": "At 637 PM EST, a severe thunderstorm capable of producing a tornado\nwas located 5 miles east of Indian Land, or near Marvin, moving east\nat 30 mph.\n\nHAZARD...Tornado.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Flying debris will be dangerous to those caught without\nshelter. Mobile homes will be damaged or destroyed. Damage\nto roofs, windows, and vehicles will occur.  Tree damage is\nlikely.\n\nLocations impacted include...\nMineral Springs.",
+    "instruction": "TAKE COVER NOW! Move to a basement or an interior room on the lowest\nfloor of a sturdy building. Avoid windows. If you are outdoors, in a\nmobile home, or in a vehicle, move to the closest substantial shelter\nand protect yourself from flying debris.\n\nPlease report damaging winds, hail, or flooding to the National\nWeather Service by calling toll free, 1, 800, 2 6 7, 8 1 0 1, or by\nposting on our Facebook page, or post it to X using hashtag nwsgsp.\nYour message should describe the event and the specific location\nwhere it occurred.",
+    "parameters": {
+     "maxHailSize": [
+      "Up to .75"
+     ],
+     "tornadoDetection": [
+      "RADAR INDICATED"
+     ],
+     "VTEC": [
+      "/O.CON.KGSP.TO.W.0019.000000T0000Z-261210T2345Z/"
+     ]
+    }
+   }
+  }
+ ]
+}

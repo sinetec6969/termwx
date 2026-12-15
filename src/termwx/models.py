@@ -168,10 +168,24 @@ class Alert:
     expires: datetime | None = None
     source: str = "NWS"
     polygons: list[list[tuple[float, float]]] = field(default_factory=list)  # (lat, lon) rings, storm-based warnings
+    counties: list[int] = field(default_factory=list)  # county FIPS codes (from SAME), e.g. 37119
+    vtec: str = ""  # the first P-VTEC string, e.g. "/O.NEW.KGSP.TO.W.0012.261210T2235Z-261210T2315Z/"
+    detection: str = ""  # tornadoDetection: "RADAR INDICATED", "OBSERVED"…
+    damage: str = ""  # tornado/thunderstorm/flash flood damage threat: "CONSIDERABLE", "CATASTROPHIC"…
+    message_type: str = ""  # Alert, Update, Cancel
+    # A warning near you rather than over you (nearby.py): how far to its polygon and which way.
+    distance_km: float | None = None
+    bearing: float | None = None
+    in_county: bool = False
 
     @property
     def rank(self) -> int:
         return SEVERITY_RANK.get(self.severity, 0)
+
+    @property
+    def is_nearby(self) -> bool:
+        """Near you but not over your point (from the area query, not the point query)."""
+        return self.in_county or (self.distance_km is not None and self.distance_km > 0)
 
 
 @dataclass
